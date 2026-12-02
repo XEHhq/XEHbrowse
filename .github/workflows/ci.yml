@@ -91,7 +91,7 @@ jobs:
             stable) TAG="stable"; TITLE="XEHbrowse Stable $VERSION" ;;
           esac
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/xeHbrowse --clobber --name xeHbrowse
+            gh release upload "$TAG" dist/xeHbrowse --clobber
             gh release edit "$TAG" --title "$TITLE" \
               --notes "Latest $CHANNEL build ($VERSION) from the $GITHUB_REF_NAME branch."
           else
