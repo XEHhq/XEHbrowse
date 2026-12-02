@@ -79,9 +79,12 @@ curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/dev/install.sh | sh
 The installer prompts you to pick a channel (stable / beta / alpha). To pick non-interactively:
 
 ```
-curl -fsSL ... | sh -s -- --channel stable   # latest stable (from prod)
-curl -fsSL ... | sh -s -- --channel beta     # latest beta (from pre-prod)
-curl -fsSL ... | sh -s -- --channel alpha    # latest alpha (from dev)
+curl -fsSL ... | sh -s -- --stable   # latest stable (from prod)
+curl -fsSL ... | sh -s -- --beta     # latest beta (from pre-prod)
+curl -fsSL ... | sh -s -- --alpha    # latest alpha (from dev)
+curl -fsSL ... | sh -s -- -s         # shorthand for --stable
+curl -fsSL ... | sh -s -- -b         # shorthand for --beta
+curl -fsSL ... | sh -s -- -a         # shorthand for --alpha
 ```
 
 To upgrade to the latest build of your chosen channel:

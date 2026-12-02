@@ -4,9 +4,9 @@
 #   curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/dev/install.sh | sh
 #     (you'll be asked to pick stable / beta / alpha; use --channel to skip)
 #   curl -fsSL ... | sh -s -- --upgrade               # upgrade to latest stable
-#   curl -fsSL ... | sh -s -- --channel alpha          # latest alpha (from dev)
-#   curl -fsSL ... | sh -s --channel beta              # latest beta (from pre-prod)
-#   curl -fsSL ... | sh -s --channel stable            # latest stable (from prod)
+#   curl -fsSL ... | sh -s -- --stable | -s           # latest stable (from prod)
+#   curl -fsSL ... | sh -s -- --beta   | -b           # latest beta (from pre-prod)
+#   curl -fsSL ... | sh -s -- --alpha  | -a           # latest alpha (from dev)
 #
 # Installs the standalone XEHbrowse binary to ~/.local/bin/xeHbrowse and the
 # system GTK4 + WebKitGTK libraries it depends on (apt, Debian/Ubuntu).
@@ -23,9 +23,12 @@ channel=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --upgrade|-u) upgrade=1 ; shift ;;
+        --stable|-s) channel="stable" ; shift ;;
+        --beta|-b) channel="beta" ; shift ;;
+        --alpha|-a) channel="alpha" ; shift ;;
         --channel|-c) channel="$2"; shift 2 ;;
         --help|-h)
-            echo "Usage: $0 [--upgrade] [--channel stable|beta|alpha]"; exit 0 ;;
+            echo "Usage: $0 [--upgrade] [--stable|--beta|--alpha|--channel <name>]"; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
