@@ -9,9 +9,8 @@
 #
 # Installs the standalone XEHbrowse binary to ~/.local/bin/xeHbrowse and the
 # system GTK4 + WebKitGTK libraries it depends on (apt, Debian/Ubuntu).
-# The binary is fetched via the GitHub CLI (gh) when available, which works
-# with private repos through `gh auth login`. Otherwise curl + GITHUB_TOKEN
-# is used.
+# The binary is fetched via the GitHub CLI (gh) when available. Otherwise
+# curl + GITHUB_TOKEN is used (releases are public, so a token is optional).
 set -euo pipefail
 
 BIN_NAME="xeHbrowse"
@@ -83,9 +82,8 @@ echo "==> channel: $channel (built from $SOURCE_BRANCH)"
 mkdir -p "$INSTALL_DIR"
 
 # --- download the binary for the chosen channel ---
-# Prefer the GitHub CLI (gh): it authenticates via `gh auth login` and works
-# with private repos without a token. Fall back to curl + GITHUB_TOKEN when
-# gh is unavailable.
+# Prefer the GitHub CLI (gh) to download the release asset. Fall back to curl
+# when gh is unavailable (releases are public, so a token is optional).
 ASSET_URL="https://github.com/$REPO/releases/download/$TAG/xeHbrowse"
 DOWNLOADED=0
 
@@ -105,8 +103,7 @@ if command -v gh >/dev/null 2>&1; then
 fi
 
 if [ "$DOWNLOADED" -eq 0 ]; then
-    # For a private repo this requires a GitHub token with repo read access:
-    #   GITHUB_TOKEN=ghp_xxx curl ... | sh
+    # Releases are public; no token is required. GITHUB_TOKEN is optional.
     TOKEN="${GITHUB_TOKEN:-${XEHBROWSE_GITHUB_TOKEN:-}}"
     echo "==> downloading $BIN_NAME ($channel) from $ASSET_URL"
     if [ -n "$TOKEN" ]; then

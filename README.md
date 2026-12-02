@@ -90,7 +90,7 @@ To upgrade to the latest build of your chosen channel:
 curl -fsSL ... | sh -s -- --upgrade
 ```
 
-The installer places `xeHbrowse` in `~/.local/bin` and installs the GTK4 + WebKitGTK system libraries the binary depends on. For the private repo, set `GITHUB_TOKEN` (with repo read access) so the installer can fetch the release asset.
+The installer places `xeHbrowse` in `~/.local/bin` and installs the GTK4 + WebKitGTK system libraries the binary depends on. Releases are public, so no token is needed to fetch them.
 
 ### Build from source (maintainers)
 
