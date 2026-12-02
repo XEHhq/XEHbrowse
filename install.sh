@@ -2,19 +2,21 @@
 # install.sh — install or update XEHbrowse via curl.
 #
 #   curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/dev/install.sh | sh
-#     (you'll be asked to pick stable / beta / alpha; use --channel to skip)
-#   curl -fsSL ... | sh -s -- --upgrade               # upgrade to latest stable
-#   curl -fsSL ... | sh -s -- --stable | -s           # latest stable (from prod)
-#   curl -fsSL ... | sh -s -- --beta   | -b           # latest beta (from pre-prod)
-#   curl -fsSL ... | sh -s -- --alpha  | -a           # latest alpha (from dev)
+#     (prompts to pick stable / beta / alpha; use a flag to skip)
+#   curl -fsSL ... | sh -s -- --stable   # latest stable (from prod)
+#   curl -fsSL ... | sh -s -- -s         # shorthand for --stable
+#   curl -fsSL ... | sh -s -- --beta     # latest beta (from pre-prod)
+#   curl -fsSL ... | sh -s -- -b         # shorthand for --beta
+#   curl -fsSL ... | sh -s -- --alpha    # latest alpha (from dev)
+#   curl -fsSL ... | sh -s -- -a         # shorthand for --alpha
+#   curl -fsSL ... | sh -s -- --upgrade  # upgrade to latest build of channel
 #
-# Installs the standalone XEHbrowse binary to ~/.local/bin/xeHbrowse and the
-# system GTK4 + WebKitGTK libraries it depends on (apt, Debian/Ubuntu).
-# The binary is fetched via the GitHub CLI (gh) when available. Otherwise
-# curl + GITHUB_TOKEN is used (releases are public, so a token is optional).
+# Installs the xehbrowse launcher to ~/.local/bin/xehbrowse and the
+# system GTK4 + WebKitGTK libraries it depends on. Releases are public,
+# so no token is needed to fetch them.
 set -euo pipefail
 
-BIN_NAME="xeHbrowse"
+BIN_NAME="xehbrowse"
 INSTALL_DIR="${XEHBROWSE_INSTALL_DIR:-$HOME/.local/bin}"
 REPO="XEHhq/XEHbrowse"
 
@@ -41,16 +43,16 @@ echo "==> XEHbrowse installer"
 if have apt-get; then
     echo "==> installing system dependencies (GTK4 + WebKitGTK)..."
     sudo apt-get update -y
-    sudo apt-get install -y libgtk-4-0 libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1
+    sudo apt-get install -y libgtk-4-0 libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1 python3-gi
 elif have dnf; then
-    sudo dnf install -y gtk4 webkit2gtk-4.1
+    sudo dnf install -y gtk4 webkit2gtk-4.1 python3-gobject
 elif have pacman; then
     echo "==> installing system dependencies (GTK4 + WebKitGTK)..."
-    sudo pacman -Sy --needed --noconfirm gtk4 webkit2gtk-4.1
+    sudo pacman -Sy --needed --noconfirm gtk4 webkit2gtk-4.1 python-gobject
 elif have zypper; then
-    sudo zypper install -y gtk4 webkit2gtk-4-1
+    sudo zypper install -y gtk4 webkit2gtk-4-1 python3-gobject
 else
-    echo "==> warning: no supported package manager found; install GTK4 + WebKitGTK manually" >&2
+    echo "==> warning: no supported package manager found; install GTK4 + WebKitGTK and Python GObject manually" >&2
 fi
 
 # --- choose a release channel ---
@@ -85,7 +87,7 @@ if [ -z "$channel" ]; then
         esac
     else
         # Non-interactive (no terminal available): default to stable.
-        echo "Non-interactive session: defaulting to stable channel (use --channel to override)."
+        echo "Non-interactive session: defaulting to stable channel (use --stable/--beta/--alpha to override)."
         channel="stable"
     fi
 fi
@@ -101,20 +103,20 @@ echo "==> channel: $channel (built from $SOURCE_BRANCH)"
 
 mkdir -p "$INSTALL_DIR"
 
-# --- download the binary for the chosen channel ---
+# --- download the launcher for the chosen channel ---
 # Prefer the GitHub CLI (gh) to download the release asset. Fall back to curl
 # when gh is unavailable (releases are public, so a token is optional).
-ASSET_URL="https://github.com/$REPO/releases/download/$TAG/xeHbrowse"
+ASSET_URL="https://github.com/$REPO/releases/download/$TAG/xehbrowse"
 DOWNLOADED=0
 
 if command -v gh >/dev/null 2>&1; then
     echo "==> downloading $BIN_NAME ($channel) via gh"
     if gh release download "$TAG" \
         --repo "$REPO" \
-        --pattern "xeHbrowse" \
+        --pattern "xehbrowse" \
         --dir "$INSTALL_DIR" \
         --clobber 2>/dev/null; then
-        mv -f "$INSTALL_DIR/xeHbrowse" "$INSTALL_DIR/$BIN_NAME" 2>/dev/null || true
+        mv -f "$INSTALL_DIR/xehbrowse" "$INSTALL_DIR/$BIN_NAME" 2>/dev/null || true
         chmod +x "$INSTALL_DIR/$BIN_NAME"
         DOWNLOADED=1
     else
@@ -134,14 +136,31 @@ if [ "$DOWNLOADED" -eq 0 ]; then
     chmod +x "$INSTALL_DIR/$BIN_NAME"
 fi
 
+# --- desktop entry ---
+DESKTOP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$DESKTOP_DIR"
+cat > "$DESKTOP_DIR/xehbrowse.desktop" <<DESKTOP
+[Desktop Entry]
+Name=XEHbrowse
+GenericName=Web Browser
+Comment=A small, fast, quiet web browser for Linux
+Exec=$INSTALL_DIR/xehbrowse
+Icon=web-browser
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;
+Keywords=web;browser;xeHbrowse;xehbrowse;
+DESKTOP
+
 INSTALLED_VERSION=$("$INSTALL_DIR/$BIN_NAME" --version 2>/dev/null || echo "unknown")
 echo "==> installed $BIN_NAME v$INSTALLED_VERSION to $INSTALL_DIR/$BIN_NAME (channel: $channel)"
+echo "==> desktop entry: $DESKTOP_DIR/xehbrowse.desktop"
 if ! echo "$PATH" | tr ':' '\n' | grep -qx "$INSTALL_DIR"; then
-    echo "==> add $INSTALL_DIR to your PATH, then run: xeHbrowse" >&2
+    echo "==> add $INSTALL_DIR to your PATH, then run: xehbrowse" >&2
 fi
 
 if [ "$upgrade" -eq 1 ]; then
     echo "==> upgrade complete (channel: $channel)"
 else
-    echo "==> install complete. Run: xeHbrowse"
+    echo "==> install complete. Run: xehbrowse"
 fi

@@ -30,11 +30,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
   (full unpacked loading / Web Store install is a follow-up).
 - Spaces scaffolding: named tab groups persisted across restarts (split-view
   widths per space is a follow-up).
-- CI/CD: GitHub Actions `build-binary` job builds a standalone Linux executable
-  via PyInstaller on every push to `dev`, `pre-prod`, and `prod`, and publishes
-  it to a release channel: `dev` → alpha, `pre-prod` → beta, `prod` → stable.
+- CI/CD: GitHub Actions `build-binary` job builds the `xehbrowse` shell
+  launcher on every push to `dev`, `pre-prod`, and `prod`, and publishes it
+  to a release channel: `dev` → alpha, `pre-prod` → beta, `prod` → stable.
 - Installer/updater: `install.sh` — `curl | sh` install and `--upgrade`; lets
   the user choose a channel (stable from prod, beta from pre-prod, alpha from
+  dev) via `--stable`/`-s`, `--beta`/`-b`, `--alpha`/`-a`, or `--channel`;
+  installs the launcher to `~/.local/bin/xehbrowse`, adds a desktop entry,
+  and installs GTK4 + WebKitGTK system dependencies.
+- Launcher: renamed from `xeHbrowse` to `xehbrowse`; runs the Python package
+  with the system interpreter (no PyInstaller bundle, so PyGObject/`gi` works
+  correctly on every distro).
+- Desktop entry: `xehbrowse.desktop` installed to
+  `$XDG_DATA_HOME/applications` for application menu integration.
   dev) and fetches the matching GitHub release binary into `~/.local/bin`,
   installing the GTK4 + WebKitGTK system dependencies.
 - Version numbering: `xeHbrowse/version.py` derives a Semantic Version

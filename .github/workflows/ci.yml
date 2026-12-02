@@ -52,22 +52,27 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install system dependencies (GTK4 + WebKitGTK)
+      - name: Install system dependencies (GTK4 + WebKitGTK + PyGObject)
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1
+          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 python3-gi
 
-      - name: Build standalone binary
+      - name: Build launcher script
         run: |
-          pip install --quiet pyinstaller
-          chmod +x build.sh
-          ./build.sh
+          mkdir -p dist
+          cat > dist/xehbrowse <<'EOF'
+#!/bin/sh
+exec python3 -m xeHbrowse.app "$@"
+EOF
+          chmod +x dist/xehbrowse
+          echo "launcher: dist/xehbrowse"
+          ls -lh dist/xehbrowse
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v4
         with:
           name: xeHbrowse-linux
-          path: dist/xeHbrowse
+          path: dist/xehbrowse
 
       - name: Compute version for channel
         id: version
