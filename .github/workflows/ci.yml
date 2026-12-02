@@ -2,9 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [ dev, pre-prod ]
+    branches: [ dev, pre-prod, prod ]
   pull_request:
     branches: [ dev ]
+
+permissions:
+  contents: write
 
 jobs:
   lint-and-test:
@@ -65,3 +68,32 @@ jobs:
         with:
           name: xeHbrowse-linux
           path: dist/xeHbrowse
+
+      - name: Compute version for channel
+        id: version
+        run: |
+          case "${GITHUB_REF#refs/heads/}" in
+            dev)     echo "CHANNEL=alpha"     >> "$GITHUB_ENV" ;;
+            pre-prod) echo "CHANNEL=beta"     >> "$GITHUB_ENV" ;;
+            prod)    echo "CHANNEL=stable"    >> "$GITHUB_ENV" ;;
+          esac
+          VERSION=$(python -m xeHbrowse.version --channel "$CHANNEL")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Create or update channel release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$CHANNEL" in
+            alpha)  TAG="alpha";  TITLE="XEHbrowse Alpha $VERSION"  ;;
+            beta)   TAG="beta";   TITLE="XEHbrowse Beta $VERSION"   ;;
+            stable) TAG="stable"; TITLE="XEHbrowse Stable $VERSION" ;;
+          esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/xeHbrowse --clobber --name xeHbrowse
+            gh release edit "$TAG" --title "$TITLE" \
+              --notes "Latest $CHANNEL build ($VERSION) from the $GITHUB_REF_NAME branch."
+          else
+            gh release create "$TAG" dist/xeHbrowse --title "$TITLE" \
+              --notes "Latest $CHANNEL build ($VERSION) from the $GITHUB_REF_NAME branch."
+          fi
