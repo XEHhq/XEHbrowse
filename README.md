@@ -22,18 +22,22 @@ Early port. The Linux version is under active development and is not yet feature
 
 Done:
 - Native GTK4 shell + WebKitGTK page rendering
-- Multiple tabs (new tab, close, switch)
+- Multiple tabs (new tab, close, switch, title/favicon tracking)
 - Back / forward / reload
-- Address bar that doubles as a search bar
+- Omnibox: address bar that doubles as a search bar
 - Page title and URI tracking
+- Reading mode (Ctrl+R): strips the page to the article
+- Ad blocker / content rules (Shield): on by default, blocks trackers at the network level
+- Theme: light / dark / system
 
 Port in progress / not yet done (Search had these; the aim is to keep every one):
-- Reading mode (`⇧⌘R`)
-- Ad blocker / content rules
 - Picture-in-picture video
 - Passwords & keyring (Linux: libsecret/Secret Service, not macOS keychain)
 - Chrome extensions via WebKit's extension engine
 - Split view / spaces
+- Bookmarks, history, downloads panels
+- Auto-updater
+- Pinned-tab persistence and session restore
 - iCloud-style sync (Linux equivalent)
 
 None of the not-yet-ported features are claimed as implemented. They are ported incrementally on `dev`.
