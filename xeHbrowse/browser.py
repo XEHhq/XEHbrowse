@@ -17,10 +17,15 @@ Ported from Search so far:
 - Reading mode (toggle)
 - Ad blocker / content rules (Shield, on by default)
 - Theme: light / dark / system
+- Picture-in-picture: float a tab's page in an always-on-top window
+- Split view: two pages side by side with a draggable divider
+- Passwords & keyring: Secret Service (libsecret) vault with in-memory fallback
+- Bookmarks, history: stored locally (XDG), history recorded on page load
+- Auto-updater: daily check against GitHub releases
+- Session restore: open tabs + pinned state restored on launch
 
-Not yet ported: pinned-tab persistence, keep-awake, split view, picture-in-
-picture, passwords/keyring, Chrome extensions, bookmarks/history/downloads,
-auto-updater. Tracked as follow-up work, not claimed as done.
+Not yet ported: keep-awake, Chrome extensions, spaces, downloads panel UI.
+Tracked as follow-up work, not claimed as done.
 """
 
 import gi
@@ -44,6 +49,7 @@ from xeHbrowse.splitview import SplitView
 from xeHbrowse.storage import History, Bookmarks
 from xeHbrowse.vault import open_vault
 from xeHbrowse.updater import Updater
+from xeHbrowse.session import load_session, save_session
 
 
 class TabButton(Gtk.Button):
@@ -206,8 +212,32 @@ class BrowserWindow(Gtk.ApplicationWindow):
         # Keyboard shortcuts.
         self._add_shortcuts()
 
-        # Start with one tab.
-        self._add_tab_ui("https://example.com")
+        # Restore last session, or open one tab if nothing to restore.
+        saved = load_session()
+        if saved:
+            for i, entry in enumerate(saved):
+                tab = Tab(entry["uri"], pinned=bool(entry.get("pinned", False)))
+                self.tabs.append(tab)
+                btn = TabButton(
+                    tab,
+                    on_click=lambda _b, ii=i: self._switch_tab(ii),
+                    on_close=lambda _b, ii=i: self._close_tab(ii),
+                )
+                self.tab_box.append(btn)
+                tab.btn = btn
+                self.stack.add_named(tab.web_view, str(i))
+                tab.stack_name = str(i)
+                reader = Reader(tab.web_view)
+                shield = Shield(tab.web_view)
+                self._readers[i] = reader
+                self._shields[i] = shield
+                tab.web_view.connect("load-changed", lambda wv, event, ii=i:
+                                     self._on_load_changed(ii, wv, event))
+                tab.web_view.connect("notify::title", lambda wv, _p, ii=i:
+                                     self._on_title_changed(ii, wv))
+            self._switch_tab(0)
+        else:
+            self._add_tab_ui("https://example.com")
 
     # ---- shortcuts ----
 
@@ -249,6 +279,7 @@ class BrowserWindow(Gtk.ApplicationWindow):
                              self._on_title_changed(i, wv))
 
         self._switch_tab(index)
+        self._save_session()
 
     def _switch_tab(self, index):
         if index < 0 or index >= len(self.tabs):
@@ -318,6 +349,10 @@ class BrowserWindow(Gtk.ApplicationWindow):
             self._switch_tab(len(self.tabs) - 1)
         else:
             self._switch_tab(index)
+        self._save_session()
+
+    def _save_session(self):
+        save_session(self.tabs)
 
     def _refresh_omnibox(self, tab):
         uri = tab.web_view.get_uri()
