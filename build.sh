@@ -7,7 +7,7 @@
 # system to provide GTK4 and WebKitGTK (installed by install.sh / CI).
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
 if ! command -v pyinstaller >/dev/null 2>&1; then
