@@ -30,6 +30,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
   (full unpacked loading / Web Store install is a follow-up).
 - Spaces scaffolding: named tab groups persisted across restarts (split-view
   widths per space is a follow-up).
+- CI/CD: GitHub Actions `build-binary` job builds a standalone Linux executable
+  via PyInstaller on every push to `dev` and `pre-prod` and uploads it as an
+  artifact.
+- Installer/updater: `install.sh` — `curl | sh` install and `--upgrade` to
+  fetch the latest GitHub release binary into `~/.local/bin`, installing the
+  GTK4 + WebKitGTK system dependencies.
 - Project documentation: README, CREDITS, CONTRIBUTING, SECURITY, .env.example.
 - GitHub Actions CI workflow for Linux build and test.
 - RULES.md workspace rule: no local builds, tests, or heavy/long-running tasks.
@@ -51,3 +57,4 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Security
 - None yet.
+
