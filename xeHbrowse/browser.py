@@ -38,6 +38,7 @@ from xeHbrowse.reader import Reader
 from xeHbrowse.shield import Shield
 from xeHbrowse.theme import Theme
 from xeHbrowse.favicon import FaviconStore
+from xeHbrowse.pip import PictureInPicture
 
 
 class TabButton(Gtk.Button):
@@ -158,6 +159,12 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.reader_button.connect("clicked", self._on_reader_toggle)
         bar.append(self.reader_button)
 
+        self.pip_button = Gtk.Button(label="PiP")
+        self.pip_button.set_css_classes(["flat-button"])
+        self.pip_button.set_tooltip_text("Picture-in-picture: float this tab's page")
+        self.pip_button.connect("clicked", self._on_pip_toggle)
+        bar.append(self.pip_button)
+
         # ---- content: one web view shown at a time ----
         self.stack = Gtk.Stack()
         self.stack.set_hexpand(True)
@@ -166,8 +173,9 @@ class BrowserWindow(Gtk.ApplicationWindow):
 
         # Services.
         self.theme = Theme(self)
-        self._readers = {}   # tab index -> Reader
-        self._shields = {}   # tab index -> Shield
+        self._readers = {}     # tab index -> Reader
+        self._shields = {}     # tab index -> Shield
+        self._pip_windows = {} # tab index -> PictureInPicture window
 
         # Keyboard shortcuts.
         self._add_shortcuts()
@@ -235,6 +243,10 @@ class BrowserWindow(Gtk.ApplicationWindow):
             self.reader_button.set_css_classes(
                 ["flat-button", "active"] if reader.enabled else ["flat-button"]
             )
+        pip = self._pip_windows.get(index)
+        self.pip_button.set_css_classes(
+            ["flat-button", "active"] if pip is not None else ["flat-button"]
+        )
 
     def _close_tab(self, index):
         if not self.tabs:
@@ -244,6 +256,9 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.stack.remove(tab.web_view)
         self._readers.pop(index, None)
         self._shields.pop(index, None)
+        pip = self._pip_windows.pop(index, None)
+        if pip is not None:
+            pip.close()
         self.favicon_store.clear(tab.uri)
         # Rebuild readers/shields keyed by the new contiguous indices.
         self._readers = {}
@@ -335,3 +350,26 @@ class BrowserWindow(Gtk.ApplicationWindow):
             ["flat-button", "active"] if on else ["flat-button"]
         )
         return True
+
+    def _on_pip_toggle(self, _button):
+        if self.active_index < 0:
+            return
+        index = self.active_index
+        existing = self._pip_windows.get(index)
+        if existing is not None:
+            existing.close()
+            return
+        tab = self.tabs[index]
+        uri = tab.web_view.get_uri() or tab.uri
+
+        def _pip_closed():
+            self._pip_windows.pop(index, None)
+            self.pip_button.set_css_classes(["flat-button"])
+
+        self._pip_windows[index] = PictureInPicture(uri, _pip_closed)
+        self.pip_button.set_css_classes(["flat-button", "active"])
+
+    def _close_pip_for_tab(self, index):
+        pip = self._pip_windows.pop(index, None)
+        if pip is not None:
+            pip.close()
