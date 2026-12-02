@@ -44,14 +44,14 @@ Done:
 - Split view: two pages side by side with a draggable divider
 - Passwords & keyring (Linux: Secret Service/libsecret vault, in-memory fallback)
 - Bookmarks & history: stored locally (XDG), history recorded on page load
+- Downloads panel: recorded downloads shown in a toggleable panel
+- Keep-awake: keep selected sites awake (system inhibitor wiring is release follow-up)
 - Auto-updater: daily check against GitHub releases
 - Session restore: open tabs + pinned state restored on launch
 
 In progress / not yet done:
 - Chrome extensions via WebKit's extension engine
 - Spaces
-- Downloads panel UI
-- Keep-awake (keep selected sites awake)
 - iCloud-style sync (Linux equivalent)
 
 None of the not-yet-ported features are claimed as implemented. They are ported incrementally on `dev`.

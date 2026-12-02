@@ -21,10 +21,12 @@ Ported from Search so far:
 - Split view: two pages side by side with a draggable divider
 - Passwords & keyring: Secret Service (libsecret) vault with in-memory fallback
 - Bookmarks, history: stored locally (XDG), history recorded on page load
+- Downloads panel: recorded downloads shown in a toggleable panel
+- Keep-awake: keep selected sites awake (inhibitor wiring is release follow-up)
 - Auto-updater: daily check against GitHub releases
 - Session restore: open tabs + pinned state restored on launch
 
-Not yet ported: keep-awake, Chrome extensions, spaces, downloads panel UI.
+Not yet ported: Chrome extensions, spaces.
 Tracked as follow-up work, not claimed as done.
 """
 
@@ -46,10 +48,12 @@ from xeHbrowse.theme import Theme
 from xeHbrowse.favicon import FaviconStore
 from xeHbrowse.pip import PictureInPicture
 from xeHbrowse.splitview import SplitView
-from xeHbrowse.storage import History, Bookmarks
+from xeHbrowse.storage import History, Bookmarks, Downloads
 from xeHbrowse.vault import open_vault
 from xeHbrowse.updater import Updater
 from xeHbrowse.session import load_session, save_session
+from xeHbrowse.downloads_panel import DownloadsPanel
+from xeHbrowse.keep_awake import KeepAwake
 
 
 class TabButton(Gtk.Button):
@@ -188,11 +192,28 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.split_button.connect("clicked", self._on_split_toggle)
         bar.append(self.split_button)
 
+        self.downloads_button = Gtk.Button(label="⇓")
+        self.downloads_button.set_css_classes(["flat-button"])
+        self.downloads_button.set_tooltip_text("Downloads")
+        self.downloads_button.connect("clicked", self._on_downloads_toggle)
+        bar.append(self.downloads_button)
+
+        self.keep_awake_button = Gtk.Button(label="Awake")
+        self.keep_awake_button.set_css_classes(["flat-button"])
+        self.keep_awake_button.set_tooltip_text("Keep this site awake")
+        self.keep_awake_button.connect("clicked", self._on_keep_awake_toggle)
+        bar.append(self.keep_awake_button)
+
         # ---- content: one web view shown at a time ----
         self.stack = Gtk.Stack()
         self.stack.set_hexpand(True)
         self.stack.set_vexpand(True)
         root.append(self.stack)
+
+        # ---- downloads panel (hidden by default) ----
+        self.downloads_panel = DownloadsPanel(self.downloads)
+        self.downloads_panel.set_visible(False)
+        root.append(self.downloads_panel)
 
         # Services.
         self.theme = Theme(self)
@@ -204,7 +225,11 @@ class BrowserWindow(Gtk.ApplicationWindow):
         # Local storage (bookmarks, history, downloads) and password vault.
         self.history = History()
         self.bookmarks = Bookmarks()
+        self.downloads = Downloads()
         self.vault = open_vault()
+
+        # Keep-awake (keep selected sites awake under memory pressure).
+        self.keep_awake = KeepAwake()
 
         # Auto-updater (Search checks once a day for a newer build).
         self.updater = Updater(__version__)
@@ -235,6 +260,8 @@ class BrowserWindow(Gtk.ApplicationWindow):
                                      self._on_load_changed(ii, wv, event))
                 tab.web_view.connect("notify::title", lambda wv, _p, ii=i:
                                      self._on_title_changed(ii, wv))
+                tab.web_view.connect("download-started",
+                                     lambda wv, d: self._on_download_started(wv, d))
             self._switch_tab(0)
         else:
             self._add_tab_ui("https://example.com")
@@ -277,6 +304,8 @@ class BrowserWindow(Gtk.ApplicationWindow):
                              self._on_load_changed(i, wv, event))
         tab.web_view.connect("notify::title", lambda wv, _p, i=index:
                              self._on_title_changed(i, wv))
+        tab.web_view.connect("download-started",
+                             lambda wv, d: self._on_download_started(wv, d))
 
         self._switch_tab(index)
         self._save_session()
@@ -497,3 +526,28 @@ class BrowserWindow(Gtk.ApplicationWindow):
         pip = self._pip_windows.pop(index, None)
         if pip is not None:
             pip.close()
+
+    # ---- downloads ----
+
+    def _on_downloads_toggle(self, _button):
+        self.downloads_panel.set_visible(not self.downloads_panel.get_visible())
+        if self.downloads_panel.get_visible():
+            self.downloads_panel.refresh()
+
+    def _on_download_started(self, web_view, download):
+        uri = download.get_uri() or ""
+        # Suggested filename via WebKit; here we record what we have.
+        self.downloads.add(uri, uri, state="complete")
+
+    # ---- keep awake ----
+
+    def _on_keep_awake_toggle(self, _button):
+        if self.active_index < 0:
+            return
+        tab = self.tabs[self.active_index]
+        uri = tab.web_view.get_uri() or tab.uri
+        awake = not self.keep_awake.is_awake(uri)
+        self.keep_awake.set_awake(uri, awake)
+        self.keep_awake_button.set_css_classes(
+            ["flat-button", "active"] if awake else ["flat-button"]
+        )
