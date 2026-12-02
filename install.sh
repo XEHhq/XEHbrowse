@@ -9,6 +9,9 @@
 #
 # Installs the standalone XEHbrowse binary to ~/.local/bin/xeHbrowse and the
 # system GTK4 + WebKitGTK libraries it depends on (apt, Debian/Ubuntu).
+# The binary is fetched via the GitHub CLI (gh) when available, which works
+# with private repos through `gh auth login`. Otherwise curl + GITHUB_TOKEN
+# is used.
 set -euo pipefail
 
 BIN_NAME="xeHbrowse"
@@ -80,18 +83,39 @@ echo "==> channel: $channel (built from $SOURCE_BRANCH)"
 mkdir -p "$INSTALL_DIR"
 
 # --- download the binary for the chosen channel ---
-# For a private repo this requires a GitHub token with repo read access:
-#   GITHUB_TOKEN=ghp_xxx curl ... | sh
-TOKEN="${GITHUB_TOKEN:-${XEHBROWSE_GITHUB_TOKEN:-}}"
+# Prefer the GitHub CLI (gh): it authenticates via `gh auth login` and works
+# with private repos without a token. Fall back to curl + GITHUB_TOKEN when
+# gh is unavailable.
 ASSET_URL="https://github.com/$REPO/releases/download/$TAG/xeHbrowse"
+DOWNLOADED=0
 
-echo "==> downloading $BIN_NAME ($channel) from $ASSET_URL"
-if [ -n "$TOKEN" ]; then
-    curl -fsSL -H "Authorization: token $TOKEN" -L -o "$INSTALL_DIR/$BIN_NAME" "$ASSET_URL"
-else
-    curl -fsSL -L -o "$INSTALL_DIR/$BIN_NAME" "$ASSET_URL"
+if command -v gh >/dev/null 2>&1; then
+    echo "==> downloading $BIN_NAME ($channel) via gh"
+    if gh release download "$TAG" \
+        --repo "$REPO" \
+        --pattern "xeHbrowse" \
+        --dir "$INSTALL_DIR" \
+        --clobber 2>/dev/null; then
+        mv -f "$INSTALL_DIR/xeHbrowse" "$INSTALL_DIR/$BIN_NAME" 2>/dev/null || true
+        chmod +x "$INSTALL_DIR/$BIN_NAME"
+        DOWNLOADED=1
+    else
+        echo "==> gh download failed; trying curl..." >&2
+    fi
 fi
-chmod +x "$INSTALL_DIR/$BIN_NAME"
+
+if [ "$DOWNLOADED" -eq 0 ]; then
+    # For a private repo this requires a GitHub token with repo read access:
+    #   GITHUB_TOKEN=ghp_xxx curl ... | sh
+    TOKEN="${GITHUB_TOKEN:-${XEHBROWSE_GITHUB_TOKEN:-}}"
+    echo "==> downloading $BIN_NAME ($channel) from $ASSET_URL"
+    if [ -n "$TOKEN" ]; then
+        curl -fsSL -H "Authorization: token $TOKEN" -L -o "$INSTALL_DIR/$BIN_NAME" "$ASSET_URL"
+    else
+        curl -fsSL -L -o "$INSTALL_DIR/$BIN_NAME" "$ASSET_URL"
+    fi
+    chmod +x "$INSTALL_DIR/$BIN_NAME"
+fi
 
 INSTALLED_VERSION=$("$INSTALL_DIR/$BIN_NAME" --version 2>/dev/null || echo "unknown")
 echo "==> installed $BIN_NAME v$INSTALLED_VERSION to $INSTALL_DIR/$BIN_NAME (channel: $channel)"
