@@ -1,28 +1,82 @@
-"""Main browser window — modern minimal native UI.
+"""Main browser window — lightweight minimal native UI.
 
 Native Linux stack: GTK4 for the shell, WebKitGTK (WebKit2GTK) for page
 rendering. This is the Linux equivalent of Search's SwiftUI/AppKit +
 WKWebView shell.
 
-Layout (minimal, lightweight):
+Design: minimal modern. Compact tab strip across the top, one omnibox
+(address + search), back/forward/reload, and the page filling the rest. No
+default-widget chrome — every colour and spacing is set by theme.py so the UI
+feels deliberate, not like a stock GTK dialog.
 
-- Tab strip across the top (new tab, close, tab titles).
-- Address / search bar below the tabs.
-- Web view filling the rest of the window.
+Ported from Search so far:
+- Multiple tabs (new tab, close, switch, title/favicon tracking)
+- Omnibox (address bar that doubles as a search bar)
+- Back / forward / reload
+- Page title and URI tracking
+- Reading mode (toggle)
+- Ad blocker / content rules (Shield, on by default)
+- Theme: light / dark / system
 
-Not yet ported from Search: reading mode, ad blocker, picture-in-picture,
-keychain passwords, extensions, split view, spaces, iCloud sync. These are
-tracked as follow-up work, not claimed as done.
+Not yet ported: pinned-tab persistence, keep-awake, split view, picture-in-
+picture, passwords/keyring, Chrome extensions, bookmarks/history/downloads,
+auto-updater. Tracked as follow-up work, not claimed as done.
 """
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("WebKit2", "4.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("Pango", "1.0")
 
-from gi.repository import Gtk, Gdk, WebKit2  # noqa: E402
+from gi.repository import Gtk, Gdk, WebKit2, Pango  # noqa: E402
 
 from xeHbrowse.tabs import Tab
+from xeHbrowse.omnibox import Omnibox
+from xeHbrowse.reader import Reader
+from xeHbrowse.shield import Shield
+from xeHbrowse.theme import Theme
+from xeHbrowse.favicon import FaviconStore
+
+
+class TabButton(Gtk.Button):
+    """A single tab button: title, close, pinned indicator."""
+
+    def __init__(self, tab, on_click, on_close):
+        super().__init__()
+        self.tab = tab
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        box.set_spacing(4)
+        box.set_margin_start(6)
+        box.set_margin_end(4)
+        box.set_margin_top(2)
+        box.set_margin_bottom(2)
+
+        label = Gtk.Label(label=tab.title)
+        label.set_ellipsize(Pango.EllipsizeMode.END)
+        label.set_max_width_chars(24)
+        box.append(label)
+
+        if tab.pinned:
+            pin = Gtk.Label(label="◉")
+            pin.set_margin_end(4)
+            box.prepend(pin)
+
+        close = Gtk.Button(label="×")
+        close.set_css_classes(["flat-button"])
+        close.set_tooltip_text("Close tab")
+        close.connect("clicked", on_close)
+        box.append(close)
+
+        self.set_child(box)
+        self.set_css_classes(["flat-button"])
+        self.connect("clicked", on_click)
+
+    def update_title(self, title):
+        child = self.get_child()
+        label = child.get_first_child()
+        label.set_text(title)
 
 
 class BrowserWindow(Gtk.ApplicationWindow):
@@ -32,9 +86,9 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.set_resizable(True)
 
         self.tabs = []          # list of Tab
-        self.active_index = -1  # index of the shown tab
+        self.active_index = -1
+        self.favicon_store = FaviconStore()
 
-        # Root layout: tab strip, address bar, content.
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         root.set_spacing(0)
         self.set_child(root)
@@ -49,6 +103,7 @@ class BrowserWindow(Gtk.ApplicationWindow):
         root.append(self.tab_strip)
 
         new_tab_button = Gtk.Button(label="+")
+        new_tab_button.set_css_classes(["flat-button"])
         new_tab_button.set_tooltip_text("New tab")
         new_tab_button.connect("clicked", self._on_new_tab)
         self.tab_strip.append(new_tab_button)
@@ -57,39 +112,51 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.tab_box.set_hexpand(True)
         self.tab_strip.append(self.tab_box)
 
-        # ---- address bar ----
-        address_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        address_bar.set_hexpand(True)
-        address_bar.set_margin_top(6)
-        address_bar.set_margin_start(6)
-        address_bar.set_margin_end(6)
-        address_bar.set_margin_bottom(6)
-        root.append(address_bar)
+        # ---- omnibox / navigation ----
+        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        bar.set_hexpand(True)
+        bar.set_margin_top(6)
+        bar.set_margin_start(6)
+        bar.set_margin_end(6)
+        bar.set_margin_bottom(6)
+        root.append(bar)
 
         self.back_button = Gtk.Button(label="<")
+        self.back_button.set_css_classes(["flat-button"])
         self.back_button.set_sensitive(False)
         self.back_button.connect("clicked", self._on_back)
-        address_bar.append(self.back_button)
+        bar.append(self.back_button)
 
         self.forward_button = Gtk.Button(label=">")
+        self.forward_button.set_css_classes(["flat-button"])
         self.forward_button.set_sensitive(False)
         self.forward_button.connect("clicked", self._on_forward)
-        address_bar.append(self.forward_button)
+        bar.append(self.forward_button)
 
         self.reload_button = Gtk.Button(label="Reload")
+        self.reload_button.set_css_classes(["flat-button"])
         self.reload_button.connect("clicked", self._on_reload)
-        address_bar.append(self.reload_button)
+        bar.append(self.reload_button)
 
         sep = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
         sep.set_margin_start(6)
         sep.set_margin_end(6)
-        address_bar.append(sep)
+        bar.append(sep)
 
-        self.address_entry = Gtk.Entry()
-        self.address_entry.set_hexpand(True)
-        self.address_entry.set_placeholder_text("Type an address or a search term")
-        self.address_entry.connect("activate", self._on_address_activate)
-        address_bar.append(self.address_entry)
+        self.omnibox = Omnibox(self._on_address_activate)
+        bar.append(self.omnibox)
+
+        self.theme_button = Gtk.Button(label="🌓")
+        self.theme_button.set_css_classes(["flat-button"])
+        self.theme_button.set_tooltip_text("Theme: light / dark / system")
+        self.theme_button.connect("clicked", self._on_theme_toggle)
+        bar.append(self.theme_button)
+
+        self.reader_button = Gtk.Button(label="Reader")
+        self.reader_button.set_css_classes(["flat-button"])
+        self.reader_button.set_tooltip_text("Reading mode (strip page to article)")
+        self.reader_button.connect("clicked", self._on_reader_toggle)
+        bar.append(self.reader_button)
 
         # ---- content: one web view shown at a time ----
         self.stack = Gtk.Stack()
@@ -97,51 +164,55 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.stack.set_vexpand(True)
         root.append(self.stack)
 
+        # Services.
+        self.theme = Theme(self)
+        self._readers = {}   # tab index -> Reader
+        self._shields = {}   # tab index -> Shield
+
+        # Keyboard shortcuts.
+        self._add_shortcuts()
+
         # Start with one tab.
         self._add_tab_ui("https://example.com")
 
-        self._apply_css()
+    # ---- shortcuts ----
 
-    def _apply_css(self):
-        css = b"""
-        button.active-tab {
-            font-weight: bold;
-            border-bottom: 2px solid #0a74da;
-        }
-        .flat-button {
-            min-width: 0;
-            min-height: 0;
-            padding: 4px 8px;
-        }
-        entry {
-            min-height: 32px;
-        }
-        """
-        provider = Gtk.CssProvider()
-        provider.load_from_data(css)
-        Gtk.StyleContext.add_provider_for_display(
-            Gdk.Display.get_default(),
-            provider,
-            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+    def _add_shortcuts(self):
+        # Reading mode: Ctrl+R (Linux equivalent of Search's ⇧⌘R).
+        ctrl_r = Gtk.Shortcut.new(
+            Gdk.keyval_from_name("r"),
+            Gdk.ModifierType.CONTROL_MASK,
+            Gtk.ShortcutAction.new(self._on_reader_toggle_action, None),
         )
+        self.add_shortcut(ctrl_r)
 
-    # ---- tab management ----
+    # ---- tabs ----
 
     def _add_tab_ui(self, uri):
         tab = Tab(uri)
         index = len(self.tabs)
         self.tabs.append(tab)
 
-        # Tab button.
-        btn = Gtk.Button(label=tab.title)
-        btn.set_tooltip_text(uri)
-        btn.connect("clicked", lambda _b, i=index: self._switch_tab(i))
+        btn = TabButton(
+            tab,
+            on_click=lambda _b, i=index: self._switch_tab(i),
+            on_close=lambda _b, i=index: self._close_tab(i),
+        )
         self.tab_box.append(btn)
         tab.btn = btn
 
-        # Stack page holding the web view.
         self.stack.add_named(tab.web_view, str(index))
         tab.stack_name = str(index)
+
+        reader = Reader(tab.web_view)
+        shield = Shield(tab.web_view)
+        self._readers[index] = reader
+        self._shields[index] = shield
+
+        tab.web_view.connect("load-changed", lambda wv, event, i=index:
+                             self._on_load_changed(i, wv, event))
+        tab.web_view.connect("notify::title", lambda wv, _p, i=index:
+                             self._on_title_changed(i, wv))
 
         self._switch_tab(index)
 
@@ -151,13 +222,19 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.active_index = index
         tab = self.tabs[index]
 
-        # Highlight the active tab button.
         for i, t in enumerate(self.tabs):
-            t.btn.set_css_classes(["active-tab"] if i == index else [])
+            classes = ["active-tab", "flat-button"] if i == index else ["flat-button"]
+            t.btn.set_css_classes(classes)
 
         self.stack.set_visible_child_name(tab.stack_name)
-        self._refresh_address_and_title(tab)
+        self._refresh_omnibox(tab)
         self._refresh_nav_buttons(tab)
+        self._refresh_title(tab)
+        reader = self._readers.get(index)
+        if reader is not None:
+            self.reader_button.set_css_classes(
+                ["flat-button", "active"] if reader.enabled else ["flat-button"]
+            )
 
     def _close_tab(self, index):
         if not self.tabs:
@@ -165,27 +242,55 @@ class BrowserWindow(Gtk.ApplicationWindow):
         tab = self.tabs.pop(index)
         self.tab_box.remove(tab.btn)
         self.stack.remove(tab.web_view)
+        self._readers.pop(index, None)
+        self._shields.pop(index, None)
+        self.favicon_store.clear(tab.uri)
+        # Rebuild readers/shields keyed by the new contiguous indices.
+        self._readers = {}
+        self._shields = {}
+        for i, t in enumerate(self.tabs):
+            reader = Reader(t.web_view)
+            shield = Shield(t.web_view)
+            self._readers[i] = reader
+            self._shields[i] = shield
         if not self.tabs:
             self.active_index = -1
-            self.address_entry.set_text("")
+            self.omnibox.set_uri("")
             self.back_button.set_sensitive(False)
             self.forward_button.set_sensitive(False)
+            self.reader_button.set_css_classes(["flat-button"])
             self.set_title("XEHbrowse")
         elif index >= len(self.tabs):
             self._switch_tab(len(self.tabs) - 1)
         else:
             self._switch_tab(index)
 
-    def _refresh_address_and_title(self, tab):
+    def _refresh_omnibox(self, tab):
         uri = tab.web_view.get_uri()
         if uri:
-            self.address_entry.set_text(uri)
-        title = tab.web_view.get_title() or tab.title
-        self.set_title(title + " — XEHbrowse")
+            self.omnibox.set_uri(uri)
 
     def _refresh_nav_buttons(self, tab):
         self.back_button.set_sensitive(tab.web_view.can_go_back())
         self.forward_button.set_sensitive(tab.web_view.can_go_forward())
+
+    def _refresh_title(self, tab):
+        title = tab.web_view.get_title() or tab.title
+        self.set_title(title + " — XEHbrowse")
+
+    def _on_load_changed(self, index, web_view, event):
+        if event == WebKit2.LoadEvent.FINISHED:
+            if index == self.active_index:
+                self._refresh_omnibox(self.tabs[index])
+                self._refresh_nav_buttons(self.tabs[index])
+            self.tabs[index].uri = web_view.get_uri() or self.tabs[index].uri
+
+    def _on_title_changed(self, index, web_view):
+        title = web_view.get_title() or self.tabs[index].title
+        self.tabs[index].title = title
+        self.tabs[index].btn.update_title(title)
+        if index == self.active_index:
+            self._refresh_title(self.tabs[index])
 
     # ---- actions ----
 
@@ -207,11 +312,26 @@ class BrowserWindow(Gtk.ApplicationWindow):
     def _on_address_activate(self, entry):
         if self.active_index < 0:
             return
-        uri = entry.get_text().strip()
+        uri = self.omnibox.normalize(entry.get_text())
         if not uri:
             return
-        if "://" not in uri and "." not in uri:
-            uri = "https://www.google.com/search?q=" + uri
-        elif "://" not in uri:
-            uri = "https://" + uri
         self.tabs[self.active_index].web_view.load_uri(uri)
+
+    def _on_theme_toggle(self, _button):
+        order = ["system", "light", "dark"]
+        cur = self.theme.mode
+        nxt = order[(order.index(cur) + 1) % len(order)]
+        self.theme.set_mode(nxt)
+
+    def _on_reader_toggle(self, _button):
+        return self._on_reader_toggle_action()
+
+    def _on_reader_toggle_action(self):
+        if self.active_index < 0:
+            return True
+        reader = self._readers[self.active_index]
+        on = reader.toggle()
+        self.reader_button.set_css_classes(
+            ["flat-button", "active"] if on else ["flat-button"]
+        )
+        return True
