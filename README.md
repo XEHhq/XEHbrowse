@@ -64,11 +64,11 @@ XEHbrowse is built and tested in GitHub Actions. Do not run builds, tests, or ot
 
 ### Install the binary (recommended)
 
-The CI pipeline builds a standalone Linux binary on every push to `dev`, `pre-prod`, and `prod`, and publishes it to a release channel:
+The CI pipeline builds a release tarball on every push to `dev`, `pre-prod`, and `prod`, and publishes it to a release channel:
 
-- **stable** — built from `prod`
-- **beta** — built from `pre-prod`
-- **alpha** — built from `dev`
+- **stable** — built from `prod`, installs as command `xehb`
+- **beta** — built from `pre-prod`, installs as command `xehb-beta`
+- **alpha** — built from `dev`, installs as command `xehb-alpha`
 
 Install with curl:
 
@@ -76,14 +76,14 @@ Install with curl:
 curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/dev/install.sh | sh
 ```
 
-The installer prompts you to pick a channel (stable / beta / alpha). To pick non-interactively:
+The installer prompts you to pick a channel. To pick non-interactively:
 
 ```
-curl -fsSL ... | sh -s -- --stable   # latest stable (from prod)
-curl -fsSL ... | sh -s -- --beta     # latest beta (from pre-prod)
-curl -fsSL ... | sh -s -- --alpha    # latest alpha (from dev)
+curl -fsSL ... | sh -s -- --stable   # installs xehb   (latest stable, from prod)
 curl -fsSL ... | sh -s -- -s         # shorthand for --stable
+curl -fsSL ... | sh -s -- --beta     # installs xehb-beta (latest beta, from pre-prod)
 curl -fsSL ... | sh -s -- -b         # shorthand for --beta
+curl -fsSL ... | sh -s -- --alpha    # installs xehb-alpha (latest alpha, from dev)
 curl -fsSL ... | sh -s -- -a         # shorthand for --alpha
 ```
 
@@ -93,12 +93,15 @@ To upgrade to the latest build of your chosen channel:
 curl -fsSL ... | sh -s -- --upgrade
 ```
 
-The installer places `xeHbrowse` in `~/.local/bin` and installs the GTK4 + WebKitGTK system libraries the binary depends on. Releases are public, so no token is needed to fetch them.
+The installer places `xehb` (stable), `xehb-beta` (beta), or `xehb-alpha`
+(alpha) in `~/.local/bin` and installs the GTK4 + WebKitGTK system libraries
+the launcher depends on. Releases are public, so no token is needed to fetch
+them.
 
 ### Build from source (maintainers)
 
 ```
-./build.sh   # runs in CI; produces dist/xeHbrowse
+./build.sh   # runs in CI; produces dist/xehbrowse-linux.tar.gz
 ```
 
 Do not run `build.sh` locally — builds happen in CI only.
@@ -106,7 +109,9 @@ Do not run `build.sh` locally — builds happen in CI only.
 ### Running (unverified locally)
 
 ```
-xeHbrowse
+xehb         # stable channel
+xehb-beta    # beta channel
+xehb-alpha   # alpha channel
 # or, from a source checkout:
 python3 -m xeHbrowse.app
 ```

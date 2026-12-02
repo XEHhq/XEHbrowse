@@ -30,26 +30,27 @@ project adheres to [Semantic Versioning](https://semver.org/).
   (full unpacked loading / Web Store install is a follow-up).
 - Spaces scaffolding: named tab groups persisted across restarts (split-view
   widths per space is a follow-up).
-- CI/CD: GitHub Actions `build-binary` job builds the `xehbrowse` shell
-  launcher on every push to `dev`, `pre-prod`, and `prod`, and publishes it
-  to a release channel: `dev` → alpha, `pre-prod` → beta, `prod` → stable.
+- CI/CD: GitHub Actions `build-binary` job builds a release tarball
+  (`xehbrowse-linux.tar.gz`) containing the `xehbrowse` launcher and the
+  `xeHbrowse` Python package on every push to `dev`, `pre-prod`, and `prod`,
+  and publishes it to a release channel: `dev` → alpha, `pre-prod` → beta,
+  `prod` → stable.
 - Installer/updater: `install.sh` — `curl | sh` install and `--upgrade`; lets
   the user choose a channel (stable from prod, beta from pre-prod, alpha from
   dev) via `--stable`/`-s`, `--beta`/`-b`, `--alpha`/`-a`, or `--channel`;
-  installs the launcher to `~/.local/bin/xehbrowse`, adds a desktop entry,
-  and installs GTK4 + WebKitGTK system dependencies.
-- Launcher: renamed from `xeHbrowse` to `xehbrowse`; runs the Python package
-  with the system interpreter (no PyInstaller bundle, so PyGObject/`gi` works
-  correctly on every distro).
+  installs the command as `xehb` (stable), `xehb-beta` (beta), or
+  `xehb-alpha` (alpha) in `~/.local/bin`, adds a desktop entry, and installs
+  GTK4 + WebKitGTK system dependencies.
+- Launcher: `xehbrowse` shell launcher bundles the `xeHbrowse` Python package
+  and sets PYTHONPATH, so PyGObject/`gi` works correctly on every distro
+  (no PyInstaller bundle).
 - Desktop entry: `xehbrowse.desktop` installed to
   `$XDG_DATA_HOME/applications` for application menu integration.
-  dev) and fetches the matching GitHub release binary into `~/.local/bin`,
-  installing the GTK4 + WebKitGTK system dependencies.
 - Version numbering: `xeHbrowse/version.py` derives a Semantic Version
   (Major.Minor.Patch) from git tags plus commits since the last tag, with
   channel pre-release tags: stable (prod) = 1.2.3, beta (pre-prod) =
   1.2.3-beta.N, alpha (dev) = 1.2.3-alpha.N. CI publishes each push to the
-  matching channel release. `xeHbrowse --version` reports the running version.
+  matching channel release. `xehb --version` reports the running version.
 - Project documentation: README, CREDITS, CONTRIBUTING, SECURITY, .env.example.
 - GitHub Actions CI workflow for Linux build and test.
 - RULES.md workspace rule: no local builds, tests, or heavy/long-running tasks.

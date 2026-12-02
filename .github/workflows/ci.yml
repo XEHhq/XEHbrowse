@@ -57,19 +57,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 python3-gi
 
-      - name: Build launcher script
+      - name: Build release tarball
         run: |
-          mkdir -p dist
-          printf '%s\n' '#!/bin/sh' 'exec python3 -m xeHbrowse.app "$@"' > dist/xehbrowse
-          chmod +x dist/xehbrowse
-          echo "launcher: dist/xehbrowse"
-          ls -lh dist/xehbrowse
+          chmod +x build.sh
+          ./build.sh
 
-      - name: Upload binary artifact
+      - name: Upload release tarball
         uses: actions/upload-artifact@v4
         with:
-          name: xeHbrowse-linux
-          path: dist/xehbrowse
+          name: xehbrowse-linux
+          path: dist/xehbrowse-linux.tar.gz
 
       - name: Compute version for channel
         id: version
@@ -96,5 +93,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --yes 2>/dev/null || true
           fi
-          gh release create "$TAG" dist/xehbrowse --title "$TITLE" \
+          gh release create "$TAG" dist/xehbrowse-linux.tar.gz --title "$TITLE" \
             --notes "Latest $CHANNEL build ($VERSION) from the $GITHUB_REF_NAME branch."
