@@ -31,11 +31,17 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Spaces scaffolding: named tab groups persisted across restarts (split-view
   widths per space is a follow-up).
 - CI/CD: GitHub Actions `build-binary` job builds a standalone Linux executable
-  via PyInstaller on every push to `dev` and `pre-prod` and uploads it as an
-  artifact.
-- Installer/updater: `install.sh` — `curl | sh` install and `--upgrade` to
-  fetch the latest GitHub release binary into `~/.local/bin`, installing the
-  GTK4 + WebKitGTK system dependencies.
+  via PyInstaller on every push to `dev`, `pre-prod`, and `prod`, and publishes
+  it to a release channel: `dev` → alpha, `pre-prod` → beta, `prod` → stable.
+- Installer/updater: `install.sh` — `curl | sh` install and `--upgrade`; lets
+  the user choose a channel (stable from prod, beta from pre-prod, alpha from
+  dev) and fetches the matching GitHub release binary into `~/.local/bin`,
+  installing the GTK4 + WebKitGTK system dependencies.
+- Version numbering: `xeHbrowse/version.py` derives a Semantic Version
+  (Major.Minor.Patch) from git tags plus commits since the last tag, with
+  channel pre-release tags: stable (prod) = 1.2.3, beta (pre-prod) =
+  1.2.3-beta.N, alpha (dev) = 1.2.3-alpha.N. CI publishes each push to the
+  matching channel release. `xeHbrowse --version` reports the running version.
 - Project documentation: README, CREDITS, CONTRIBUTING, SECURITY, .env.example.
 - GitHub Actions CI workflow for Linux build and test.
 - RULES.md workspace rule: no local builds, tests, or heavy/long-running tasks.

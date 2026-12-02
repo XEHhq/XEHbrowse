@@ -64,19 +64,33 @@ XEHbrowse is built and tested in GitHub Actions. Do not run builds, tests, or ot
 
 ### Install the binary (recommended)
 
-The CI pipeline builds a standalone Linux binary on every push to `dev` and `pre-prod`. Install it with curl:
+The CI pipeline builds a standalone Linux binary on every push to `dev`, `pre-prod`, and `prod`, and publishes it to a release channel:
+
+- **stable** — built from `prod`
+- **beta** — built from `pre-prod`
+- **alpha** — built from `dev`
+
+Install with curl:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/main/install.sh | sh
 ```
 
-To update to the latest build:
+The installer prompts you to pick a channel (stable / beta / alpha). To pick non-interactively:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/main/install.sh | sh -s -- --upgrade
+curl -fsSL ... | sh -s -- --channel stable   # latest stable (from prod)
+curl -fsSL ... | sh -s -- --channel beta     # latest beta (from pre-prod)
+curl -fsSL ... | sh -s -- --channel alpha    # latest alpha (from dev)
 ```
 
-The installer fetches the latest GitHub release asset and places `xeHbrowse` in `~/.local/bin`. It also installs the GTK4 + WebKitGTK system libraries the binary depends on. For the private repo, set `GITHUB_TOKEN` (with repo read access) so the installer can fetch the release asset.
+To upgrade to the latest build of your chosen channel:
+
+```
+curl -fsSL ... | sh -s -- --upgrade
+```
+
+The installer places `xeHbrowse` in `~/.local/bin` and installs the GTK4 + WebKitGTK system libraries the binary depends on. For the private repo, set `GITHUB_TOKEN` (with repo read access) so the installer can fetch the release asset.
 
 ### Build from source (maintainers)
 

@@ -18,6 +18,11 @@ from xeHbrowse.browser import BrowserWindow
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
 
+    if "--version" in argv or "-v" in argv:
+        from xeHbrowse import __version__
+        print(f"xeHbrowse {__version__}")
+        return 0
+
     if Gtk is None:
         print("GTK4 is not available in this environment.", file=sys.stderr)
         return 1

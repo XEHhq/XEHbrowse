@@ -2,7 +2,10 @@
 # install.sh — install or update XEHbrowse via curl.
 #
 #   curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/main/install.sh | sh
-#   curl -fsSL ... | sh -s -- --upgrade   # update to the latest build
+#   curl -fsSL ... | sh -s -- --upgrade               # upgrade to latest stable
+#   curl -fsSL ... | sh -s -- --channel alpha          # latest alpha (from dev)
+#   curl -fsSL ... | sh -s --channel beta              # latest beta (from pre-prod)
+#   curl -fsSL ... | sh -s --channel stable            # latest stable (from prod)
 #
 # Installs the standalone XEHbrowse binary to ~/.local/bin/xeHbrowse and the
 # system GTK4 + WebKitGTK libraries it depends on (apt, Debian/Ubuntu).
@@ -11,14 +14,15 @@ set -euo pipefail
 BIN_NAME="xeHbrowse"
 INSTALL_DIR="${XEHBROWSE_INSTALL_DIR:-$HOME/.local/bin}"
 REPO="XEHhq/XEHbrowse"
-BRANCH="main"
 
 upgrade=0
+channel=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --upgrade|-u) upgrade=1 ; shift ;;
+        --channel|-c) channel="$2"; shift 2 ;;
         --help|-h)
-            echo "Usage: $0 [--upgrade]"; exit 0 ;;
+            echo "Usage: $0 [--upgrade] [--channel stable|beta|alpha]"; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -40,58 +44,63 @@ else
     echo "==> warning: no supported package manager found; install GTK4 + WebKitGTK manually" >&2
 fi
 
+# --- choose a release channel ---
+# Channel mapping: stable <- prod, beta <- pre-prod, alpha <- dev
+if [ -z "$channel" ]; then
+    if [ -t 0 ]; then
+        # Interactive terminal: let the user pick.
+        echo "Select a release channel:"
+        echo "  1) stable  (latest from prod)"
+        echo "  2) beta    (latest from pre-prod)"
+        echo "  3) alpha   (latest from dev)"
+        printf "Choice [1-3]: "
+        read -r choice
+        case "$choice" in
+            1) channel="stable" ;;
+            2) channel="beta" ;;
+            3) channel="alpha" ;;
+            *) echo "invalid choice: $choice" >&2; exit 2 ;;
+        esac
+    else
+        # Non-interactive (e.g. curl | sh): default to stable.
+        echo "Non-interactive session: defaulting to stable channel (use --channel to override)."
+        channel="stable"
+    fi
+fi
+
+case "$channel" in
+    stable) TAG="stable"; SOURCE_BRANCH="prod" ;;
+    beta)   TAG="beta";   SOURCE_BRANCH="pre-prod" ;;
+    alpha)  TAG="alpha";  SOURCE_BRANCH="dev" ;;
+    *) echo "unknown channel: $channel" >&2; exit 2 ;;
+esac
+
+echo "==> channel: $channel (built from $SOURCE_BRANCH)"
+
 mkdir -p "$INSTALL_DIR"
 
-# --- download the latest binary ---
-# For a private repo this requires a GitHub token with repo read access, set
-# via GITHUB_TOKEN or XEHBROWSE_GITHUB_TOKEN, e.g.:
+# --- download the binary for the chosen channel ---
+# For a private repo this requires a GitHub token with repo read access:
 #   GITHUB_TOKEN=ghp_xxx curl ... | sh
 TOKEN="${GITHUB_TOKEN:-${XEHBROWSE_GITHUB_TOKEN:-}}"
-AUTH_FLAG=""
-if [ -n "$TOKEN" ]; then
-    AUTH_FLAG="-H \"Authorization: token $TOKEN\""
-fi
+ASSET_URL="https://github.com/$REPO/releases/download/$TAG/xeHbrowse"
 
-# Resolve the latest release asset URL for the Linux binary.
-API_URL="https://api.github.com/repos/$REPO/releases/latest"
+echo "==> downloading $BIN_NAME ($channel) from $ASSET_URL"
 if [ -n "$TOKEN" ]; then
-    release_json=$(curl -fsSL -H "Authorization: token $TOKEN" "$API_URL" || true)
+    curl -fsSL -H "Authorization: token $TOKEN" -L -o "$INSTALL_DIR/$BIN_NAME" "$ASSET_URL"
 else
-    release_json=$(curl -fsSL "$API_URL" || true)
-fi
-
-asset_url=""
-if [ -n "$release_json" ]; then
-    asset_url=$(echo "$release_json" \
-        | grep '"browser_download_url"' \
-        | grep "xeHbrowse" \
-        | head -n 1 \
-        | cut -d '"' -f 4)
-fi
-
-if [ -z "$asset_url" ]; then
-    # Fallback: build from source is not supported by this installer; tell the
-    # user to clone and run build.sh instead.
-    echo "==> no release asset found for $REPO." >&2
-    echo "==> clone the repo and run ./build.sh to build locally, or publish a release first." >&2
-    exit 1
-fi
-
-echo "==> downloading $BIN_NAME from $asset_url"
-if [ -n "$TOKEN" ]; then
-    curl -fsSL -H "Authorization: token $TOKEN" -o "$INSTALL_DIR/$BIN_NAME" "$asset_url"
-else
-    curl -fsSL -o "$INSTALL_DIR/$BIN_NAME" "$asset_url"
+    curl -fsSL -L -o "$INSTALL_DIR/$BIN_NAME" "$ASSET_URL"
 fi
 chmod +x "$INSTALL_DIR/$BIN_NAME"
 
-echo "==> installed $BIN_NAME to $INSTALL_DIR/$BIN_NAME"
+INSTALLED_VERSION=$("$INSTALL_DIR/$BIN_NAME" --version 2>/dev/null || echo "unknown")
+echo "==> installed $BIN_NAME v$INSTALLED_VERSION to $INSTALL_DIR/$BIN_NAME (channel: $channel)"
 if ! echo "$PATH" | tr ':' '\n' | grep -qx "$INSTALL_DIR"; then
     echo "==> add $INSTALL_DIR to your PATH, then run: xeHbrowse" >&2
 fi
 
 if [ "$upgrade" -eq 1 ]; then
-    echo "==> upgrade complete"
+    echo "==> upgrade complete (channel: $channel)"
 else
     echo "==> install complete. Run: xeHbrowse"
 fi
