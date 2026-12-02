@@ -40,6 +40,8 @@ from xeHbrowse.theme import Theme
 from xeHbrowse.favicon import FaviconStore
 from xeHbrowse.pip import PictureInPicture
 from xeHbrowse.splitview import SplitView
+from xeHbrowse.storage import History, Bookmarks
+from xeHbrowse.vault import open_vault
 
 
 class TabButton(Gtk.Button):
@@ -160,6 +162,12 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.reader_button.connect("clicked", self._on_reader_toggle)
         bar.append(self.reader_button)
 
+        self.bookmark_button = Gtk.Button(label="★")
+        self.bookmark_button.set_css_classes(["flat-button"])
+        self.bookmark_button.set_tooltip_text("Bookmark this page")
+        self.bookmark_button.connect("clicked", self._on_bookmark_toggle)
+        bar.append(self.bookmark_button)
+
         self.pip_button = Gtk.Button(label="PiP")
         self.pip_button.set_css_classes(["flat-button"])
         self.pip_button.set_tooltip_text("Picture-in-picture: float this tab's page")
@@ -184,6 +192,11 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self._shields = {}     # tab index -> Shield
         self._pip_windows = {} # tab index -> PictureInPicture window
         self._split_view = None   # SplitView instance when active
+
+        # Local storage (bookmarks, history, downloads) and password vault.
+        self.history = History()
+        self.bookmarks = Bookmarks()
+        self.vault = open_vault()
 
         # Keyboard shortcuts.
         self._add_shortcuts()
@@ -245,6 +258,7 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.stack.set_visible_child_name(tab.stack_name)
         self._refresh_omnibox(tab)
         self._refresh_nav_buttons(tab)
+        self._refresh_bookmark_button(tab)
         self._refresh_title(tab)
         reader = self._readers.get(index)
         if reader is not None:
@@ -257,6 +271,12 @@ class BrowserWindow(Gtk.ApplicationWindow):
         )
         self.split_button.set_css_classes(
             ["flat-button", "active"] if self._split_view is not None else ["flat-button"]
+        )
+        self.bookmark_button.set_css_classes(
+            ["flat-button", "active"]
+            if self.active_index >= 0
+            and self.bookmarks.has(self.tabs[self.active_index].web_view.get_uri() or "")
+            else ["flat-button"]
         )
 
     def _close_tab(self, index):
@@ -312,7 +332,12 @@ class BrowserWindow(Gtk.ApplicationWindow):
             if index == self.active_index:
                 self._refresh_omnibox(self.tabs[index])
                 self._refresh_nav_buttons(self.tabs[index])
-            self.tabs[index].uri = web_view.get_uri() or self.tabs[index].uri
+                self._refresh_bookmark_button(self.tabs[index])
+            uri = web_view.get_uri()
+            title = web_view.get_title() or self.tabs[index].title
+            if uri:
+                self.tabs[index].uri = uri
+                self.history.add(uri, title)
 
     def _on_title_changed(self, index, web_view):
         title = web_view.get_title() or self.tabs[index].title
@@ -387,6 +412,28 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.split_button.set_css_classes(["flat-button"])
         if self.active_index >= 0:
             self.stack.set_visible_child_name(str(self.active_index))
+
+    def _refresh_bookmark_button(self, tab):
+        uri = tab.web_view.get_uri() or ""
+        self.bookmark_button.set_css_classes(
+            ["flat-button", "active"]
+            if self.bookmarks.has(uri)
+            else ["flat-button"]
+        )
+
+    def _on_bookmark_toggle(self, _button):
+        if self.active_index < 0:
+            return
+        tab = self.tabs[self.active_index]
+        uri = tab.web_view.get_uri() or tab.uri
+        title = tab.web_view.get_title() or tab.title
+        if not uri:
+            return
+        if self.bookmarks.has(uri):
+            self.bookmarks.remove(uri)
+        else:
+            self.bookmarks.add(uri, title)
+        self._refresh_bookmark_button(tab)
 
     def _on_pip_toggle(self, _button):
         if self.active_index < 0:
