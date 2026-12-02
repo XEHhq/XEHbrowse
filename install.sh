@@ -2,6 +2,7 @@
 # install.sh — install or update XEHbrowse via curl.
 #
 #   curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/dev/install.sh | sh
+#     (you'll be asked to pick stable / beta / alpha; use --channel to skip)
 #   curl -fsSL ... | sh -s -- --upgrade               # upgrade to latest stable
 #   curl -fsSL ... | sh -s -- --channel alpha          # latest alpha (from dev)
 #   curl -fsSL ... | sh -s --channel beta              # latest beta (from pre-prod)
@@ -52,14 +53,27 @@ fi
 # --- choose a release channel ---
 # Channel mapping: stable <- prod, beta <- pre-prod, alpha <- dev
 if [ -z "$channel" ]; then
+    # Try to prompt interactively. When run via `curl ... | sh`, stdin is a
+    # pipe, so read from the controlling terminal (/dev/tty) if available.
     if [ -t 0 ]; then
-        # Interactive terminal: let the user pick.
+        tty_in=0
+    elif [ -r /dev/tty ]; then
+        tty_in=/dev/tty
+    else
+        tty_in=""
+    fi
+
+    if [ -n "$tty_in" ]; then
         echo "Select a release channel:"
         echo "  1) stable  (latest from prod)"
         echo "  2) beta    (latest from pre-prod)"
         echo "  3) alpha   (latest from dev)"
         printf "Choice [1-3]: "
-        read -r choice
+        if [ "$tty_in" = "0" ]; then
+            read -r choice
+        else
+            read -r choice < "$tty_in"
+        fi
         case "$choice" in
             1) channel="stable" ;;
             2) channel="beta" ;;
@@ -67,7 +81,7 @@ if [ -z "$channel" ]; then
             *) echo "invalid choice: $choice" >&2; exit 2 ;;
         esac
     else
-        # Non-interactive (e.g. curl | sh): default to stable.
+        # Non-interactive (no terminal available): default to stable.
         echo "Non-interactive session: defaulting to stable channel (use --channel to override)."
         channel="stable"
     fi
