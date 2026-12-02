@@ -16,7 +16,7 @@ if ! command -v pyinstaller >/dev/null 2>&1; then
 fi
 
 echo "building xeHbrowse binary..." >&2
-pyinstaller --clean xeHbrowse/xeHbrowse.spec
+pyinstaller --clean xeHbrowse.spec
 
 echo "binary: $ROOT/dist/xeHbrowse" >&2
 ls -lh "$ROOT/dist/xeHbrowse"

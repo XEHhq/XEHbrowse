@@ -12,7 +12,7 @@ block_cipher = None
 
 a = Analysis(
     ["xeHbrowse/app.py"],
-    pathex=[".."],
+    pathex=["."],
     binaries=[],
     datas=[],
     hiddenimports=collect_submodules("gi") + ["xeHbrowse.browser"],
