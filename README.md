@@ -73,7 +73,7 @@ The CI pipeline builds a standalone Linux binary on every push to `dev`, `pre-pr
 Install with curl:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/dev/install.sh | sh
 ```
 
 The installer prompts you to pick a channel (stable / beta / alpha). To pick non-interactively:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # install.sh — install or update XEHbrowse via curl.
 #
-#   curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/dev/install.sh | sh
 #   curl -fsSL ... | sh -s -- --upgrade               # upgrade to latest stable
 #   curl -fsSL ... | sh -s -- --channel alpha          # latest alpha (from dev)
 #   curl -fsSL ... | sh -s --channel beta              # latest beta (from pre-prod)
