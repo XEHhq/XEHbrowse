@@ -26,7 +26,11 @@ Ported from Search so far:
 - Auto-updater: daily check against GitHub releases
 - Session restore: open tabs + pinned state restored on launch
 
-Not yet ported: Chrome extensions, spaces.
+In progress (scaffolding added, full integration is follow-up):
+- Chrome extensions: Extensions service + shimmed API list; unpacked loading
+  and Chrome Web Store install not yet implemented.
+- Spaces: named tab groups persisted across restarts; split-view widths per
+  space and drag-a-tab-between-spaces not yet implemented.
 Tracked as follow-up work, not claimed as done.
 """
 
@@ -54,6 +58,8 @@ from xeHbrowse.updater import Updater
 from xeHbrowse.session import load_session, save_session
 from xeHbrowse.downloads_panel import DownloadsPanel
 from xeHbrowse.keep_awake import KeepAwake
+from xeHbrowse.extensions import Extensions
+from xeHbrowse.spaces import Spaces
 
 
 class TabButton(Gtk.Button):
@@ -204,6 +210,20 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.keep_awake_button.connect("clicked", self._on_keep_awake_toggle)
         bar.append(self.keep_awake_button)
 
+        self.extensions_button = Gtk.Button(label="Extensions")
+        self.extensions_button.set_css_classes(["flat-button"])
+        self.extensions_button.set_tooltip_text("Chrome extensions")
+        self.extensions_button.connect("clicked", self._on_extensions_click)
+        bar.append(self.extensions_button)
+
+        self.spaces_list = Gtk.StringList()
+        self._refresh_spaces_list()
+        self.spaces_button = Gtk.DropDown.new(self.spaces_list, None)
+        self.spaces_button.set_css_classes(["flat-button"])
+        self.spaces_button.set_tooltip_text("Switch space (tab groups)")
+        self.spaces_button.connect("notify::selected", self._on_spaces_selected)
+        bar.append(self.spaces_button)
+
         # ---- content: one web view shown at a time ----
         self.stack = Gtk.Stack()
         self.stack.set_hexpand(True)
@@ -230,6 +250,12 @@ class BrowserWindow(Gtk.ApplicationWindow):
 
         # Keep-awake (keep selected sites awake under memory pressure).
         self.keep_awake = KeepAwake()
+
+        # Chrome extensions (WebKit's extension engine, shimmed APIs).
+        self.extensions = Extensions()
+
+        # Spaces (named tab groups, restored across restarts).
+        self.spaces = Spaces()
 
         # Auto-updater (Search checks once a day for a newer build).
         self.updater = Updater(__version__)
@@ -343,6 +369,7 @@ class BrowserWindow(Gtk.ApplicationWindow):
             and self.bookmarks.has(self.tabs[self.active_index].web_view.get_uri() or "")
             else ["flat-button"]
         )
+        self.spaces_button.set_label("Spaces: " + self.spaces.active)
 
     def _close_tab(self, index):
         if not self.tabs:
@@ -551,3 +578,99 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.keep_awake_button.set_css_classes(
             ["flat-button", "active"] if awake else ["flat-button"]
         )
+
+    # ---- extensions ----
+
+    def _on_extensions_click(self, _button):
+        dialog = Gtk.Dialog(
+            title="Extensions", transient_for=self, use_header_bar=True
+        )
+        dialog.set_default_size(400, 300)
+        box = dialog.get_content_area()
+        box.set_margin_top(12)
+        box.set_margin_start(12)
+        box.set_margin_end(12)
+        box.set_margin_bottom(12)
+        box.set_spacing(8)
+        info = Gtk.Label()
+        info.set_halign(Gtk.Align.START)
+        info.set_hexpand(True)
+        apis = "\n".join("• " + a for a in self.extensions.shimmed_apis())
+        info.set_label(
+            "Installed extensions: "
+            + str(len(self.extensions.all()))
+            + "\n\nChrome APIs shimmed by XEHbrowse:\n"
+            + apis
+            + "\n\nFull unpacked-extension loading and Chrome Web Store "
+            "install are release follow-ups."
+        )
+        box.append(info)
+        close = Gtk.Button(label="Close")
+        close.set_css_classes(["flat-button"])
+        close.connect("clicked", lambda _b: dialog.close())
+        box.append(close)
+        dialog.present()
+
+    # ---- spaces ----
+
+    def _refresh_spaces_list(self):
+        self.spaces_list.splice(0, self.spaces_list.get_n_items(), self.spaces.list_names())
+
+    def _on_spaces_selected(self, dropdown, _pspec):
+        idx = dropdown.get_selected()
+        if idx < 0:
+            return
+        name = self.spaces.list_names()[idx]
+        self.spaces.switch(name)
+        self._rebuild_tabs_for_space()
+
+    def _prompt_new_space(self):
+        dialog = Gtk.Dialog(
+            title="New Space", transient_for=self, use_header_bar=True
+        )
+        dialog.set_default_size(300, 120)
+        box = dialog.get_content_area()
+        box.set_margin_top(12)
+        box.set_margin_start(12)
+        box.set_margin_end(12)
+        box.set_margin_bottom(12)
+        box.set_spacing(8)
+        label = Gtk.Label(label="Space name:")
+        label.set_halign(Gtk.Align.START)
+        box.append(label)
+        entry = Gtk.Entry()
+        entry.set_hexpand(True)
+        box.append(entry)
+        def _create(_b):
+            name = entry.get_text().strip()
+            if name:
+                self.spaces.create(name)
+                self.spaces.switch(name)
+                self.spaces_button.set_label("Spaces: " + self.spaces.active)
+                self._rebuild_tabs_for_space()
+            dialog.close()
+        create = Gtk.Button(label="Create")
+        create.set_css_classes(["suggested-action"])
+        create.connect("clicked", _create)
+        box.append(create)
+        cancel = Gtk.Button(label="Cancel")
+        cancel.set_css_classes(["flat-button"])
+        cancel.connect("clicked", lambda _b: dialog.close())
+        box.append(cancel)
+        dialog.present()
+
+    def _rebuild_tabs_for_space(self):
+        # Close all current tabs and reopen the active space's tabs.
+        while self.tabs:
+            self._close_tab(0)
+        for entry in self.spaces.active_tabs():
+            self._add_tab_ui(entry["uri"])
+            if entry.get("pinned"):
+                self.tabs[-1].pinned = True
+        if not self.tabs:
+            self._add_tab_ui("https://example.com")
+        self._refresh_spaces_list()
+        names = self.spaces.list_names()
+        if self.spaces.active in names:
+            self.spaces_button.set_selected(names.index(self.spaces.active))
+

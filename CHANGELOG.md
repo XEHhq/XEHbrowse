@@ -26,6 +26,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
   recorded on page load.
 - Auto-updater: daily check against GitHub releases (like Search).
 - Session restore: open tabs + pinned state restored on launch.
+- Chrome extensions scaffolding: Extensions service + shimmed Chrome API list
+  (full unpacked loading / Web Store install is a follow-up).
+- Spaces scaffolding: named tab groups persisted across restarts (split-view
+  widths per space is a follow-up).
 - Project documentation: README, CREDITS, CONTRIBUTING, SECURITY, .env.example.
 - GitHub Actions CI workflow for Linux build and test.
 - RULES.md workspace rule: no local builds, tests, or heavy/long-running tasks.

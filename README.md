@@ -49,9 +49,11 @@ Done:
 - Auto-updater: daily check against GitHub releases
 - Session restore: open tabs + pinned state restored on launch
 
-In progress / not yet done:
-- Chrome extensions via WebKit's extension engine
-- Spaces
+In progress / not yet done (scaffolding added):
+- Chrome extensions via WebKit's extension engine (Extensions service +
+  shimmed API list; full unpacked loading / Chrome Web Store install follow-up)
+- Spaces (named tab groups persisted across restarts; split-view widths per
+  space and drag-a-tab-between-spaces follow-up)
 - iCloud-style sync (Linux equivalent)
 
 None of the not-yet-ported features are claimed as implemented. They are ported incrementally on `dev`.
