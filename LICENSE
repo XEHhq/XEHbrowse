@@ -1,0 +1,17 @@
+XEH Product License
+
+Copyright (c) 2026 XEH / XEHHQ
+
+This is a starting placeholder for the XEH Product License. The full license
+text has not been provided and must be inserted here before any release or
+external distribution. This placeholder does NOT grant any rights by itself.
+
+Do not treat this file as a complete or legally reviewed license. It must be
+reviewed and approved by legal before the repository is made public or the
+software is distributed.
+
+Third-party notice: the initial code is derived from
+https://github.com/driceroland/Search.git (branch main, commit 2cf0dddb),
+which is Copyright (c) 2026 Office Commun and licensed under the MIT License.
+The MIT license text is retained in CREDITS.md for attribution only; it does
+not license XEHbrowse itself under MIT.
