@@ -2,7 +2,7 @@
 
 A small, fast, quiet web browser for Linux, developed by the XEHHQ team.
 
-XEHbrowse is a port of [Search](https://github.com/driceroland/Search.git) (Office Commun, MIT licensed) from macOS to Linux. The macOS original renders pages with WebKit/WKWebView inside a SwiftUI + AppKit shell. On Linux, XEHbrowse uses the platform's native web rendering engine (WebKitGTK, the system web engine used by the GNOME desktop) instead of bundling a second copy of Chromium.
+XEHbrowse is a port of [Search](https://github.com/driceroland/Search.git) (Office Commun, MIT licensed) from macOS to Linux. The macOS original renders pages with WebKit/WKWebView inside a SwiftUI + AppKit shell. On Linux, XEHbrowse uses the platform's native web rendering engine — GTK4 for the shell and WebKitGTK/WebKit2GTK for pages — instead of bundling a second copy of Chromium. The UI is a lightweight, minimal modern design (tabs across the top, one address/search bar, the page filling the rest), native to Linux rather than a macOS look carried over.
 
 ## Attribution
 
@@ -17,6 +17,26 @@ This repository is maintained under the XEHHQ organization by:
 ## Status
 
 Early port. The Linux version is under active development and is not yet feature-complete compared with the macOS original.
+
+### Feature porting status (goal: every Search feature intact)
+
+Done:
+- Native GTK4 shell + WebKitGTK page rendering
+- Multiple tabs (new tab, close, switch)
+- Back / forward / reload
+- Address bar that doubles as a search bar
+- Page title and URI tracking
+
+Port in progress / not yet done (Search had these; the aim is to keep every one):
+- Reading mode (`⇧⌘R`)
+- Ad blocker / content rules
+- Picture-in-picture video
+- Passwords & keyring (Linux: libsecret/Secret Service, not macOS keychain)
+- Chrome extensions via WebKit's extension engine
+- Split view / spaces
+- iCloud-style sync (Linux equivalent)
+
+None of the not-yet-ported features are claimed as implemented. They are ported incrementally on `dev`.
 
 ## Getting started
 

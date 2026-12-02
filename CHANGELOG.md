@@ -19,6 +19,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Rebranded from "Search" to "XEHbrowse" across README, docs, and code.
 - Switched the rendering stack from macOS SwiftUI/AppKit + WKWebView to Linux
   GTK4 + WebKitGTK (the system's native web rendering engine on Linux).
+- Replaced the single web-view skeleton with a tabbed native UI: tab strip
+  across the top, address/search bar, back/forward/reload, new tab, close tab.
+- Pinned CI system dependencies to the WebKit2GTK 4.1 package names shipped on
+  the Ubuntu runner.
 
 ### Removed
 - None yet (initial port).
