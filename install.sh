@@ -39,9 +39,12 @@ if have apt-get; then
     sudo apt-get update -y
     sudo apt-get install -y libgtk-4-0 libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1
 elif have dnf; then
-    sudo dnf install -y gtk4-webkit2gtk
+    sudo dnf install -y gtk4 webkit2gtk-4.1
 elif have pacman; then
-    sudo pacman -S --needed gtk4 webkit2gtk
+    echo "==> installing system dependencies (GTK4 + WebKitGTK)..."
+    sudo pacman -Sy --needed --noconfirm gtk4 webkit2gtk-4.1
+elif have zypper; then
+    sudo zypper install -y gtk4 webkit2gtk-4-1
 else
     echo "==> warning: no supported package manager found; install GTK4 + WebKitGTK manually" >&2
 fi
