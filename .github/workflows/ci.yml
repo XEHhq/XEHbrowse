@@ -60,10 +60,7 @@ jobs:
       - name: Build launcher script
         run: |
           mkdir -p dist
-          cat > dist/xehbrowse <<'EOF'
-#!/bin/sh
-exec python3 -m xeHbrowse.app "$@"
-EOF
+          printf '%s\n' '#!/bin/sh' 'exec python3 -m xeHbrowse.app "$@"' > dist/xehbrowse
           chmod +x dist/xehbrowse
           echo "launcher: dist/xehbrowse"
           ls -lh dist/xehbrowse
