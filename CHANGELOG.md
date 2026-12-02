@@ -28,9 +28,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   GTK4 + WebKitGTK (the system's native web rendering engine on Linux).
 - Pinned CI system dependencies to the WebKit2GTK 4.1 package names shipped on
   the Ubuntu runner.
+- Replaced the LICENSE placeholder with the real XEH Product License text from
+  the XEHHQ DEVdots repo (personal use free, public showcase requires credit,
+  commercial use requires a paid license).
 
 ### Removed
-- None yet (initial port).
+- Claim that XEHbrowse is a code port of Search; it is now UI inspiration
+  only ("inspired by Search"), written by xeh and the XEHHQ team.
 
 ### Security
 - None yet.
