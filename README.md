@@ -60,19 +60,41 @@ None of the not-yet-ported features are claimed as implemented. They are ported 
 
 ## Getting started
 
-XEHbrowse is a Linux port and is built and tested in GitHub Actions. Do not run builds, tests, or other heavy/long-running tasks locally — see [RULES.md](RULES.md).
+XEHbrowse is built and tested in GitHub Actions. Do not run builds, tests, or other heavy/long-running tasks locally — see [RULES.md](RULES.md).
 
-1. Fork or clone this repository (make your fork private if desired — GitHub repository visibility is set on GitHub, not in git).
-2. Install the GTK4 and WebKitGTK development packages for your distribution, plus Python 3 and PyGObject.
-3. Review `.github/workflows/ci.yml` for the exact build and test commands run in CI.
+### Install the binary (recommended)
+
+The CI pipeline builds a standalone Linux binary on every push to `dev` and `pre-prod`. Install it with curl:
+
+```
+curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/main/install.sh | sh
+```
+
+To update to the latest build:
+
+```
+curl -fsSL https://raw.githubusercontent.com/XEHhq/XEHbrowse/main/install.sh | sh -s -- --upgrade
+```
+
+The installer fetches the latest GitHub release asset and places `xeHbrowse` in `~/.local/bin`. It also installs the GTK4 + WebKitGTK system libraries the binary depends on. For the private repo, set `GITHUB_TOKEN` (with repo read access) so the installer can fetch the release asset.
+
+### Build from source (maintainers)
+
+```
+./build.sh   # runs in CI; produces dist/xeHbrowse
+```
+
+Do not run `build.sh` locally — builds happen in CI only.
 
 ### Running (unverified locally)
 
 ```
+xeHbrowse
+# or, from a source checkout:
 python3 -m xeHbrowse.app
 ```
 
-This command has not been run locally (builds and tests are CI-only by workspace rule). Treat it as unverified until CI passes.
+These commands have not been run locally (builds and tests are CI-only by workspace rule). Treat them as unverified until CI passes.
 
 ## License
 
