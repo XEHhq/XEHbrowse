@@ -8,7 +8,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
-- Initial Linux port of XEHbrowse, rebranded from Search (Office Commun, MIT).
+- Initial release of XEHbrowse, rebranded from Search (Office Commun). Search
+  is the UI inspiration, not the code origin; XEHbrowse is written by xeh and
+  the XEHHQ team.
 - GTK4 + WebKitGTK browser shell using the platform's native web renderer.
 - Lightweight minimal modern UI: compact tab strip, omnibox (address + search
   bar), back/forward/reload, custom-styled (no default-widget chrome).
@@ -17,10 +19,17 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Ad blocker / content rules (Shield): on by default, blocks trackers at the
   network level.
 - Theme: light / dark / system.
+- Picture-in-picture: float a tab's page in an always-on-top window.
+- Split view: two pages side by side with a draggable divider.
+- Passwords & keyring: Secret Service (libsecret) vault with in-memory fallback.
+- Bookmarks & history: stored locally (XDG_DATA_HOME/xeHbrowse), history
+  recorded on page load.
+- Auto-updater: daily check against GitHub releases (like Search).
+- Session restore: open tabs + pinned state restored on launch.
 - Project documentation: README, CREDITS, CONTRIBUTING, SECURITY, .env.example.
 - GitHub Actions CI workflow for Linux build and test.
 - RULES.md workspace rule: no local builds, tests, or heavy/long-running tasks.
-- LICENSE under the XEH Product License (placeholder pending full legal text).
+- LICENSE under the XEH Product License (from XEHHQ DEVdots repo).
 
 ### Changed
 - Rebranded from "Search" to "XEHbrowse" across README, docs, and code.
