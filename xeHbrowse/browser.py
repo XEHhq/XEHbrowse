@@ -36,12 +36,14 @@ from xeHbrowse.tabs import Tab
 from xeHbrowse.omnibox import Omnibox
 from xeHbrowse.reader import Reader
 from xeHbrowse.shield import Shield
+from xeHbrowse import __version__
 from xeHbrowse.theme import Theme
 from xeHbrowse.favicon import FaviconStore
 from xeHbrowse.pip import PictureInPicture
 from xeHbrowse.splitview import SplitView
 from xeHbrowse.storage import History, Bookmarks
 from xeHbrowse.vault import open_vault
+from xeHbrowse.updater import Updater
 
 
 class TabButton(Gtk.Button):
@@ -197,6 +199,9 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.history = History()
         self.bookmarks = Bookmarks()
         self.vault = open_vault()
+
+        # Auto-updater (Search checks once a day for a newer build).
+        self.updater = Updater(__version__)
 
         # Keyboard shortcuts.
         self._add_shortcuts()
