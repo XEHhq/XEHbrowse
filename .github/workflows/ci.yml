@@ -73,10 +73,11 @@ jobs:
         id: version
         run: |
           case "${GITHUB_REF#refs/heads/}" in
-            dev)     echo "CHANNEL=alpha"     >> "$GITHUB_ENV" ;;
-            pre-prod) echo "CHANNEL=beta"     >> "$GITHUB_ENV" ;;
-            prod)    echo "CHANNEL=stable"    >> "$GITHUB_ENV" ;;
+            dev)     CHANNEL=alpha ;;
+            pre-prod) CHANNEL=beta ;;
+            prod)    CHANNEL=stable ;;
           esac
+          echo "CHANNEL=$CHANNEL" >> "$GITHUB_ENV"
           VERSION=$(python -m xeHbrowse.version --channel "$CHANNEL")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
