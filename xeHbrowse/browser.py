@@ -39,6 +39,7 @@ from xeHbrowse.shield import Shield
 from xeHbrowse.theme import Theme
 from xeHbrowse.favicon import FaviconStore
 from xeHbrowse.pip import PictureInPicture
+from xeHbrowse.splitview import SplitView
 
 
 class TabButton(Gtk.Button):
@@ -165,6 +166,12 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.pip_button.connect("clicked", self._on_pip_toggle)
         bar.append(self.pip_button)
 
+        self.split_button = Gtk.Button(label="Split")
+        self.split_button.set_css_classes(["flat-button"])
+        self.split_button.set_tooltip_text("Split view: two pages side by side")
+        self.split_button.connect("clicked", self._on_split_toggle)
+        bar.append(self.split_button)
+
         # ---- content: one web view shown at a time ----
         self.stack = Gtk.Stack()
         self.stack.set_hexpand(True)
@@ -176,6 +183,7 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self._readers = {}     # tab index -> Reader
         self._shields = {}     # tab index -> Shield
         self._pip_windows = {} # tab index -> PictureInPicture window
+        self._split_view = None   # SplitView instance when active
 
         # Keyboard shortcuts.
         self._add_shortcuts()
@@ -247,6 +255,9 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.pip_button.set_css_classes(
             ["flat-button", "active"] if pip is not None else ["flat-button"]
         )
+        self.split_button.set_css_classes(
+            ["flat-button", "active"] if self._split_view is not None else ["flat-button"]
+        )
 
     def _close_tab(self, index):
         if not self.tabs:
@@ -260,6 +271,9 @@ class BrowserWindow(Gtk.ApplicationWindow):
         if pip is not None:
             pip.close()
         self.favicon_store.clear(tab.uri)
+        # If split view is open, return to single view.
+        if self._split_view is not None:
+            self._close_split_view()
         # Rebuild readers/shields keyed by the new contiguous indices.
         self._readers = {}
         self._shields = {}
@@ -350,6 +364,29 @@ class BrowserWindow(Gtk.ApplicationWindow):
             ["flat-button", "active"] if on else ["flat-button"]
         )
         return True
+
+    def _on_split_toggle(self, _button):
+        if self._split_view is not None:
+            self._close_split_view()
+            return
+        if self.active_index < 0:
+            return
+        tab = self.tabs[self.active_index]
+        uri = tab.web_view.get_uri() or tab.uri
+        split = SplitView(self._close_split_view, left_uri=uri)
+        self.stack.add_named(split, "split")
+        self._split_view = split
+        self.stack.set_visible_child_name("split")
+        self.split_button.set_css_classes(["flat-button", "active"])
+
+    def _close_split_view(self):
+        if self._split_view is None:
+            return
+        self.stack.remove(self._split_view)
+        self._split_view = None
+        self.split_button.set_css_classes(["flat-button"])
+        if self.active_index >= 0:
+            self.stack.set_visible_child_name(str(self.active_index))
 
     def _on_pip_toggle(self, _button):
         if self.active_index < 0:
