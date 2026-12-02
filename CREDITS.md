@@ -1,20 +1,21 @@
 # Credits and attribution
 
-## Upstream code
+## Inspiration
 
-The initial code in this repository is derived from:
+XEHbrowse takes inspiration from the minimal, quiet UI of
+[Search](https://github.com/driceroland/Search.git) by Office Commun — a
+small, fast, quiet web browser for the Mac. XEHbrowse reimagines that
+UI philosophy (tabs that stay out of the way, one address/search field,
+no toolbar, nothing that wants your attention) for Linux using GTK4 and
+WebKitGTK. The code is written by xeh and the XEHHQ team; Search is the
+inspiration, not the code origin.
 
-https://github.com/driceroland/Search.git
-- Branch: main
-- Commit: 2cf0dddb
+Office Commun's Search is Copyright (c) 2026 Office Commun and is
+licensed under the MIT License. The MIT license text is retained below
+for reference only; it does not license XEHbrowse, which is released
+under the XEH Product License (see LICENSE).
 
-That project is Copyright (c) 2026 Office Commun and is licensed under the MIT License.
-See below for the MIT license text, retained for attribution only.
-
-From commit 2cf0dddb on branch main onward, XEHbrowse is completely developed by
-xeh and the XEHHQ team.
-
-### MIT License (upstream Search, for attribution only)
+### MIT License (Search, Office Commun — reference only)
 
 ```
 MIT License

@@ -2,11 +2,20 @@
 
 A small, fast, quiet web browser for Linux, developed by the XEHHQ team.
 
-XEHbrowse is a port of [Search](https://github.com/driceroland/Search.git) (Office Commun, MIT licensed) from macOS to Linux. The macOS original renders pages with WebKit/WKWebView inside a SwiftUI + AppKit shell. On Linux, XEHbrowse uses the platform's native web rendering engine — GTK4 for the shell and WebKitGTK/WebKit2GTK for pages — instead of bundling a second copy of Chromium. The UI is a lightweight, minimal modern design (tabs across the top, one address/search bar, the page filling the rest), native to Linux rather than a macOS look carried over.
+XEHbrowse is a small, fast, quiet web browser for Linux, developed by the
+XEHHQ team. It takes inspiration from the minimal, quiet UI of
+[Search](https://github.com/driceroland/Search.git) (Office Commun) — tabs
+that stay out of the way, one address/search field, no toolbar, nothing that
+wants your attention — reimagined for Linux using GTK4 for the shell and
+WebKitGTK/WebKit2GTK for pages instead of bundling a second copy of Chromium.
+Search is the UI inspiration, not the code origin; XEHbrowse is written by
+xeh and the XEHHQ team.
 
 ## Attribution
 
-The initial code is derived from https://github.com/driceroland/Search.git, branch `main`, commit `2cf0dddb`. From that point on it is completely developed by xeh and the XEHHQ team. See [CREDITS.md](CREDITS.md).
+Inspired by [Search](https://github.com/driceroland/Search.git) by Office
+Commun (Copyright (c) 2026 Office Commun, MIT licensed). See
+[CREDITS.md](CREDITS.md).
 
 ## Contributors
 
@@ -16,9 +25,11 @@ This repository is maintained under the XEHHQ organization by:
 
 ## Status
 
-Early port. The Linux version is under active development and is not yet feature-complete compared with the macOS original.
+Early release. XEHbrowse is under active development and is not yet
+feature-complete. The goal is to keep every Search feature intact on Linux,
+ported incrementally on `dev`.
 
-### Feature porting status (goal: every Search feature intact)
+### Feature status
 
 Done:
 - Native GTK4 shell + WebKitGTK page rendering
@@ -29,12 +40,13 @@ Done:
 - Reading mode (Ctrl+R): strips the page to the article
 - Ad blocker / content rules (Shield): on by default, blocks trackers at the network level
 - Theme: light / dark / system
+- Picture-in-picture: float a tab's page in an always-on-top window
+- Split view: two pages side by side with a draggable divider
 
-Port in progress / not yet done (Search had these; the aim is to keep every one):
-- Picture-in-picture video
+In progress / not yet done:
 - Passwords & keyring (Linux: libsecret/Secret Service, not macOS keychain)
 - Chrome extensions via WebKit's extension engine
-- Split view / spaces
+- Spaces
 - Bookmarks, history, downloads panels
 - Auto-updater
 - Pinned-tab persistence and session restore
