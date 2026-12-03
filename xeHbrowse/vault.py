@@ -11,12 +11,19 @@ the port already requires) and degrades gracefully if libsecret is not
 running, so the browser never crashes because passwords are unavailable.
 """
 
-import gi
+try:
+    import gi  # type: ignore
 
-gi.require_version("Gio", "2.0")
-gi.require_version("GLib", "2.0")
+    gi.require_version("Gio", "2.0")
+    gi.require_version("GLib", "2.0")
 
-from gi.repository import Gio, GLib  # noqa: E402
+    from gi.repository import Gio, GLib  # type: ignore[import-not-found]
+
+    _GI_AVAILABLE = True
+except Exception:  # pragma: no cover - GI not installed in test env
+    Gio = None  # type: ignore[assignment]
+    GLib = None  # type: ignore[assignment]
+    _GI_AVAILABLE = False
 
 SECRET_SERVICE_BUS_NAME = "org.freedesktop.secrets"
 SECRET_SERVICE_OBJECT_PATH = "/org/freedesktop/secrets"
@@ -51,6 +58,9 @@ class SecretServiceVault(Vault):
     def __init__(self):
         super().__init__()
         self._available = False
+        self._proxy = None
+        if not _GI_AVAILABLE:
+            return
         try:
             bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
             self._proxy = Gio.DBusProxy.new_sync(

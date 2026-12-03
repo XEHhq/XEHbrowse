@@ -67,6 +67,11 @@ def _parse_tag(tag: str) -> tuple[int, int, int]:
     return major, minor, patch
 
 
+def is_newer(candidate: str, current: str) -> bool:
+    """Return True if candidate version is strictly greater than current."""
+    return _parse_tag(candidate) > _parse_tag(current)
+
+
 def _commits_since(tag: str | None) -> int:
     """Count commits since the given tag (or total commits if no tag)."""
     if tag is None:

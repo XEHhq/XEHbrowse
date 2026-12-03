@@ -20,10 +20,13 @@ mkdir -p "$BUILD_DIR"
 # Copy the xeHbrowse Python package.
 cp -r xeHbrowse "$BUILD_DIR/xeHbrowse"
 
-# Launcher script: sets PYTHONPATH to its own dir so xeHbrowse.app imports.
+# Launcher script: resolves symlinks (readlink -f) so PYTHONPATH points to the
+# directory that actually contains the xeHbrowse package, not the symlink
+# location in ~/.local/bin.
 cat > "$BUILD_DIR/xehbrowse" <<'EOF'
 #!/bin/sh
-DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT="$(readlink -f "$0")"
+DIR="$(cd "$(dirname "$SCRIPT")" && pwd)"
 export PYTHONPATH="$DIR"
 exec python3 -m xeHbrowse.app "$@"
 EOF

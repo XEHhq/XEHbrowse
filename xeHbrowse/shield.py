@@ -7,11 +7,17 @@ time, unlike a JavaScript blocker. On by default, off per site if something
 breaks.
 """
 
-import gi
+try:
+    import gi  # type: ignore
 
-gi.require_version("WebKit2", "4.0")
+    gi.require_version("WebKit2", "4.0")
 
-from gi.repository import WebKit2  # noqa: E402
+    from gi.repository import WebKit2  # type: ignore[import-not-found]
+
+    _WEBKIT2_AVAILABLE = True
+except Exception:  # pragma: no cover - WebKit2 not installed in test env
+    WebKit2 = None  # type: ignore[assignment]
+    _WEBKIT2_AVAILABLE = False
 
 # Minimal starter blocklist: common ad/tracker hostnames. Keep small so the
 # compiled rule list stays fast and dependency-free.
