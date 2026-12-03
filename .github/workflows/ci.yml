@@ -24,7 +24,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install pytest
 
       - name: Lint / type check
         run: |
@@ -46,7 +46,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install pytest
 
       - name: Run unit tests (no display required)
         run: |

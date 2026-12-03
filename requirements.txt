@@ -1,8 +1,6 @@
-# Python dependencies for developing XEHbrowse locally.
+# Python test dependencies for CI.
 #
-# Note: builds and tests run in GitHub Actions, not locally (see RULES.md).
-# GTK4 and WebKitGTK are system libraries installed by the CI workflow, not
-# Python packages.
-
-PyGObject
+# Note: tests run in GitHub Actions, not locally (see RULES.md).
+# GTK4, WebKitGTK, and PyGObject are system libraries installed by the CI
+# workflow (python3-gi via apt), not Python packages.
 pytest
