@@ -36,10 +36,12 @@ Tracked as follow-up work, not claimed as done.
 
 import gi
 
-gi.require_version("Gtk", "4.0")
-gi.require_version("WebKit2", "4.0")
-gi.require_version("Gdk", "4.0")
-gi.require_version("Pango", "1.0")
+from xeHbrowse.gi_versions import require_version
+
+require_version("Gtk", ["4.0", "3.0"])
+require_version("WebKit2", ["4.1", "4.0"])
+require_version("Gdk", ["4.0", "3.0"])
+require_version("Pango", ["1.0"])
 
 from gi.repository import Gtk, Gdk, WebKit2, Pango  # noqa: E402
 

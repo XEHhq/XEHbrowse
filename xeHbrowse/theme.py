@@ -5,9 +5,9 @@ rest of the code never knows which mode it is in. Lightweight: one CSS file
 applied to the window, toggled by settings or system preference.
 """
 
-import gi
+from xeHbrowse.gi_versions import require_version
 
-gi.require_version("Gtk", "4.0")
+require_version("Gtk", ["4.0", "3.0"])
 
 from gi.repository import Gtk  # noqa: E402
 

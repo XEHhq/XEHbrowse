@@ -5,11 +5,12 @@ lightweight first pass: a list of downloads with uri, path, state and time,
 shown in a popover/panel. Downloads are recorded via storage.Downloads.
 """
 
-import gi
+from xeHbrowse.gi_versions import require_version
 
-gi.require_version("Gtk", "4.0")
+require_version("Gtk", ["4.0", "3.0"])
+require_version("Pango", ["1.0"])
 
-from gi.repository import Gtk  # noqa: E402
+from gi.repository import Gtk, Pango  # noqa: E402
 
 
 class DownloadsPanel(Gtk.Box):
@@ -67,7 +68,3 @@ class DownloadsPanel(Gtk.Box):
         self.list_box.show()
 
 
-import gi  # noqa: E402
-
-gi.require_version("Pango", "1.0")
-from gi.repository import Pango  # noqa: E402

@@ -5,9 +5,9 @@ Finishes addresses from your own history and never sends what you type
 anywhere until you press Return. Lightweight, dependency-free.
 """
 
-import gi
+from xeHbrowse.gi_versions import require_version
 
-gi.require_version("Gtk", "4.0")
+require_version("Gtk", ["4.0", "3.0"])
 
 from gi.repository import Gtk  # noqa: E402
 

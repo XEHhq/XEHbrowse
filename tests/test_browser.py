@@ -300,3 +300,63 @@ def test_shimmed_apis():
     assert "userScripts" in apis
     assert "privacy" in apis
     assert len(apis) == len(SHIMMED_CHROME_APIS)
+
+
+# ---------------------------------------------------------------------------
+# CLI end-to-end tests (cli-cicd-test skill)
+# ---------------------------------------------------------------------------
+
+def test_cli_version():
+    """The CLI --version flag prints the version and exits 0."""
+    import subprocess
+    result = subprocess.run(
+        [sys.executable, "-m", "xeHbrowse.app", "--version"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "xeHbrowse" in result.stdout
+    assert result.stdout.strip().startswith("xeHbrowse ")
+
+
+def test_cli_version_short_flag():
+    """The CLI -v flag prints the version and exits 0."""
+    import subprocess
+    result = subprocess.run(
+        [sys.executable, "-m", "xeHbrowse.app", "-v"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "xeHbrowse" in result.stdout
+
+
+def test_cli_no_args_fails_gracefully():
+    """Running with no args should fail gracefully (GTK not available in CI)."""
+    import subprocess
+    result = subprocess.run(
+        [sys.executable, "-m", "xeHbrowse.app"],
+        capture_output=True, text=True,
+    )
+    # Without a display, GTK won't be available; should exit non-zero cleanly
+    assert result.returncode != 0
+    assert "GTK4" in result.stderr or "WebKitGTK" in result.stderr or "not available" in result.stderr
+
+
+def test_launcher_is_executable():
+    """The launcher script in the build tarball is executable."""
+    import os
+    launcher = os.path.join(os.path.dirname(__file__), "..", "dist", "xehbrowse-pkg", "xehbrowse")
+    if os.path.exists(launcher):
+        assert os.access(launcher, os.X_OK), "launcher should be executable"
+
+
+def test_version_matches_module():
+    """The CLI --version output matches xeHbrowse.__version__."""
+    import subprocess
+    from xeHbrowse import __version__
+    result = subprocess.run(
+        [sys.executable, "-m", "xeHbrowse.app", "--version"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0
+    assert f"xeHbrowse {__version__}" == result.stdout.strip()
+

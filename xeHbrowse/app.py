@@ -7,24 +7,35 @@ running a full GUI test (which requires xvfb).
 
 import sys
 
-try:
-    from gi.repository import Gtk
-except Exception:  # pragma: no cover - GTK not installed in this environment
-    Gtk = None
-
-from xeHbrowse.browser import BrowserWindow
+from xeHbrowse import __version__
 
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
 
     if "--version" in argv or "-v" in argv:
-        from xeHbrowse import __version__
         print(f"xeHbrowse {__version__}")
         return 0
 
-    if Gtk is None:
-        print("GTK4 is not available in this environment.", file=sys.stderr)
+    try:
+        from xeHbrowse.gi_versions import require_version
+
+        require_version("Gtk", ["4.0", "3.0"])
+        require_version("WebKit2", ["4.1", "4.0"])
+        require_version("Gdk", ["4.0", "3.0"])
+        require_version("Pango", ["1.0"])
+
+        from gi.repository import Gtk  # noqa: E402
+    except Exception:  # pragma: no cover - GTK/WebKit not installed
+        print("GTK4/WebKitGTK is not available in this environment.",
+              file=sys.stderr)
+        return 1
+
+    try:
+        from xeHbrowse.browser import BrowserWindow
+    except Exception:  # pragma: no cover - GTK/WebKit not installed
+        print("GTK4/WebKitGTK is not available in this environment.",
+              file=sys.stderr)
         return 1
 
     app = Gtk.Application(application_id="org.xehhq.xeHbrowse")

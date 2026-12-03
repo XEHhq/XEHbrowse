@@ -14,9 +14,9 @@ worker/content-script injection are release follow-ups (they need the
 WebKitWebExtension host object and extension manifest parsing).
 """
 
-import gi
+from xeHbrowse.gi_versions import require_version
 
-gi.require_version("Gio", "2.0")
+require_version("Gio", ["2.0"])
 
 from gi.repository import Gio  # noqa: E402
 
