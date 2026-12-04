@@ -16,8 +16,6 @@ import glob
 import importlib
 import os
 
-import gi  # type: ignore
-
 
 def _discover_available_versions(namespace: str) -> list[str]:
     """Scan GI typelib directories for available versions of a namespace."""
@@ -32,6 +30,7 @@ def _discover_available_versions(namespace: str) -> list[str]:
         pattern = os.path.join(gi_dir, f"{namespace}-*.typelib")
         for path in glob.glob(pattern):
             basename = os.path.basename(path)
+            # Typelib files are named Namespace-Version.typelib
             name_part = basename[: -len(".typelib")]
             dash_idx = name_part.rfind("-")
             if dash_idx > 0:
@@ -49,14 +48,16 @@ def require_version(namespace: str, versions: list[str] | None = None) -> str:
     Raises ValueError if none of the versions are available.
     Raises ImportError if the gi module itself is not installed.
     """
-    if gi is None:
+    try:
+        import gi  # type: ignore
+    except ImportError as exc:
         raise ImportError(
             "The Python GObject bindings (gi module) are not installed.\n"
             "Install them:\n"
             "  Arch Linux:   sudo pacman -S python-gobject\n"
             "  Ubuntu/Debian: sudo apt-get install python3-gi\n"
             "  Fedora:       sudo dnf install python3-gobject\n"
-        )
+        ) from exc
 
     last_error: Exception | None = None
 
@@ -73,7 +74,7 @@ def require_version(namespace: str, versions: list[str] | None = None) -> str:
                 # importing the module directly - if that works, we're fine.
                 if "already loaded" in str(exc):
                     try:
-                        __import__(
+                        importlib.import_module(
                             f"gi.repository.{namespace}",
                             fromlist=[namespace],
                         )
@@ -90,7 +91,7 @@ def require_version(namespace: str, versions: list[str] | None = None) -> str:
             last_error = exc
             if "already loaded" in str(exc):
                 try:
-                    __import__(
+                    importlib.import_module(
                         f"gi.repository.{namespace}",
                         fromlist=[namespace],
                     )

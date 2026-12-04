@@ -6,12 +6,7 @@ window's content area. A closed tab is really gone (its web view is dropped),
 matching Search's one-process-per-page model.
 """
 
-from xeHbrowse.gi_versions import require_version
-
-require_version("WebKit2", ["4.1", "4.0"])
-require_version("Gdk", ["4.0", "3.0"])
-
-from gi.repository import WebKit2, Gdk  # noqa: E402
+from gi.repository import WebKit2, Gdk  # noqa: F401
 from xeHbrowse.favicon import FaviconStore  # noqa: E402
 
 

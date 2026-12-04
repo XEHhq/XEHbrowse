@@ -9,10 +9,6 @@ Actual systemd-logind idle/suspend inhibition is release-infrastructure
 follow-up (needs a polkit/dbus inhibitor). Degrades gracefully.
 """
 
-from xeHbrowse.gi_versions import require_version
-
-require_version("Gio", ["2.0"])
-
 from gi.repository import Gio  # noqa: E402
 
 

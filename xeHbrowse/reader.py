@@ -6,12 +6,7 @@ reuses WebKit's user stylesheet mechanism, no readability library bundled.
 """
 
 try:
-    from xeHbrowse.gi_versions import require_version
-
-    require_version("WebKit2", ["4.1", "4.0"])
-
     from gi.repository import WebKit2  # type: ignore[import-not-found]
-
     _WEBKIT2_AVAILABLE = True
 except Exception:  # pragma: no cover - WebKit2 not installed in test env
     WebKit2 = None  # type: ignore[assignment]

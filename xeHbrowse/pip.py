@@ -9,11 +9,6 @@ Not yet full element-level PiP (detach just the <video>), which WebKitGTK
 does not expose directly; tracked as a refinement.
 """
 
-from xeHbrowse.gi_versions import require_version
-
-require_version("Gtk", ["4.0", "3.0"])
-require_version("WebKit2", ["4.1", "4.0"])
-
 from gi.repository import Gtk, WebKit2  # noqa: E402
 
 

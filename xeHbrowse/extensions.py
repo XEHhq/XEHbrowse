@@ -7,18 +7,13 @@ answered natively by the browser, plus shims for the places WebKit behaves
 differently from Chrome.
 
 This is the lightweight first pass: an Extensions service that tracks
-installed extensions and the list of Chrome APIs to shim, and an
-ExtensionShims module defining the shim API surface. Full unpacked-extension
+installed extensions and the list of Chrome APIs to shim. Full unpacked-extension
 loading, the Chrome Web Store fetch (Crx.swift equivalent), and the per-extension
 worker/content-script injection are release follow-ups (they need the
 WebKitWebExtension host object and extension manifest parsing).
 """
 
-from xeHbrowse.gi_versions import require_version
-
-require_version("Gio", ["2.0"])
-
-from gi.repository import Gio  # noqa: E402
+from gi.repository import Gio  # noqa: F401
 
 # Chrome APIs that WebKit's extension engine does not provide natively and
 # that Search polyfills. XEHbrowse keeps the same list so every extension

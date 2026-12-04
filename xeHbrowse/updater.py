@@ -8,16 +8,11 @@ Downloading and installing a signed replacement is a follow-up (it needs a
 signing key and an installer, which are release-infrastructure concerns).
 """
 
-import gi
-
-gi.require_version("Gio", "2.0")
-gi.require_version("GLib", "2.0")
-
-from gi.repository import Gio, GLib  # noqa: E402
-
 import json
 import os
 import time
+
+from gi.repository import Gio, GLib  # noqa: E402
 
 UPDATE_INTERVAL_SECONDS = 24 * 60 * 60  # once a day, like Search
 

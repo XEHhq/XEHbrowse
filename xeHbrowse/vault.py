@@ -12,11 +12,6 @@ running, so the browser never crashes because passwords are unavailable.
 """
 
 try:
-    from xeHbrowse.gi_versions import require_version
-
-    require_version("Gio", ["2.0"])
-    require_version("GLib", ["2.0"])
-
     from gi.repository import Gio, GLib  # type: ignore[import-not-found]
 
     _GI_AVAILABLE = True
