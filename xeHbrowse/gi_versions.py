@@ -12,27 +12,67 @@ Usage:
     from gi.repository import WebKit2
 """
 
+import glob
+import os
+
 import gi  # type: ignore
 
 
-def require_version(namespace: str, versions: list[str]) -> str:
+def _discover_available_versions(namespace: str) -> list[str]:
+    """Scan GI typelib directories for available versions of a namespace."""
+    versions: set[str] = set()
+    for gi_dir in (
+        "/usr/lib/girepository-1.0",
+        "/usr/lib64/girepository-1.0",
+        "/usr/local/lib/girepository-1.0",
+    ):
+        if not os.path.isdir(gi_dir):
+            continue
+        pattern = os.path.join(gi_dir, f"{namespace}-*.typelib")
+        for path in glob.glob(pattern):
+            basename = os.path.basename(path)
+            # Typelib files are named Namespace-Version.typelib
+            name_part = basename[: -len(".typelib")]
+            dash_idx = name_part.rfind("-")
+            if dash_idx > 0:
+                version = name_part[dash_idx + 1 :]
+                versions.add(version)
+    return sorted(versions, reverse=True)
+
+
+def require_version(namespace: str, versions: list[str] | None = None) -> str:
     """Try require_version for each version in order; return the first that works.
+
+    If versions is provided, those are tried first. If none work, available
+    versions are auto-discovered from GI typelib directories.
 
     Raises ValueError if none of the versions are available.
     """
     last_error: Exception | None = None
-    for version in versions:
+
+    # Try explicit versions first (if provided)
+    if versions:
+        for version in versions:
+            try:
+                gi.require_version(namespace, version)
+                return version
+            except Exception as exc:
+                last_error = exc
+
+    # Fall back to auto-discovery from GI typelib directories
+    for version in _discover_available_versions(namespace):
         try:
             gi.require_version(namespace, version)
             return version
-        except (ValueError, TypeError) as exc:
+        except Exception as exc:
             last_error = exc
+
     if last_error is not None:
         raise last_error
     raise ValueError(f"no available version for namespace {namespace!r}")
 
 
-def require_any(namespaces_versions: dict[str, list[str]]) -> dict[str, str]:
+def require_any(namespaces_versions: dict[str, list[str] | None]) -> dict[str, str]:
     """Require multiple namespaces; return {namespace: version} for each."""
     result: dict[str, str] = {}
     for namespace, versions in namespaces_versions.items():
