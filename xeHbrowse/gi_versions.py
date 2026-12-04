@@ -32,7 +32,6 @@ def _discover_available_versions(namespace: str) -> list[str]:
         pattern = os.path.join(gi_dir, f"{namespace}-*.typelib")
         for path in glob.glob(pattern):
             basename = os.path.basename(path)
-            # Typelib files are named Namespace-Version.typelib
             name_part = basename[: -len(".typelib")]
             dash_idx = name_part.rfind("-")
             if dash_idx > 0:
@@ -69,11 +68,15 @@ def require_version(namespace: str, versions: list[str] | None = None) -> str:
                 return version
             except Exception as exc:
                 last_error = exc
-                # If the namespace is already loaded with a different version,
-                # try importing the module directly - if that works, we're fine.
+                # If the namespace is already loaded (possibly by another
+                # library such as WebKit2 loading Gtk internally), try
+                # importing the module directly - if that works, we're fine.
                 if "already loaded" in str(exc):
                     try:
-                        importlib.import_module(f"gi.repository.{namespace}")
+                        __import__(
+                            f"gi.repository.{namespace}",
+                            fromlist=[namespace],
+                        )
                         return version
                     except ImportError:
                         pass
@@ -87,7 +90,10 @@ def require_version(namespace: str, versions: list[str] | None = None) -> str:
             last_error = exc
             if "already loaded" in str(exc):
                 try:
-                    importlib.import_module(f"gi.repository.{namespace}")
+                    __import__(
+                        f"gi.repository.{namespace}",
+                        fromlist=[namespace],
+                    )
                     return version
                 except ImportError:
                     pass

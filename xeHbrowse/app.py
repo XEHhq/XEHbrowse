@@ -47,28 +47,13 @@ def main(argv=None):
         return 0
 
     try:
-        from xeHbrowse.gi_versions import require_version
-    except ImportError:
+        # Import GI modules directly - this works even if the namespace is
+        # already loaded by another library (e.g. WebKit2 loads Gtk 4.0
+        # internally). gi.require_version can fail with "already loaded" in
+        # that case, so we avoid it and import directly instead.
+        from gi.repository import Gtk, WebKit2, Gdk, Pango  # noqa: F401
+    except ImportError as exc:
         print(_gi_not_available(), file=sys.stderr)
-        return 1
-
-    namespaces = [
-        ("Gtk", ["4.0", "3.0"]),
-        ("WebKit2", ["4.1", "4.0"]),
-        ("Gdk", ["4.0", "3.0"]),
-        ("Pango", ["1.0"]),
-    ]
-    for ns, vers in namespaces:
-        try:
-            require_version(ns, vers)
-        except Exception:
-            print(_namespace_not_available(ns), file=sys.stderr)
-            return 1
-
-    try:
-        from gi.repository import Gtk, WebKit2  # noqa: E402
-    except Exception as exc:
-        print(f"GTK4/WebKitGTK is not available: {exc}", file=sys.stderr)
         return 1
 
     try:
