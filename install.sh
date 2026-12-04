@@ -11,14 +11,13 @@
 #   curl -fsSL ... | sh -s -- -a         # shorthand for --alpha
 #   curl -fsSL ... | sh -s -- --upgrade  # upgrade to latest build of channel
 #
-# Installs the xehbrowse launcher to ~/.local/bin/<command> and the xeHbrowse
-# Python package to ~/.local/share/xehbrowse/, plus a desktop entry.
-# Releases are public, so no token is needed to fetch them.
+# Installs the xehbrowse binary to ~/.local/bin/<command> and creates a
+# desktop entry. Releases are public, so no token is needed to fetch them.
 set -euo pipefail
 
 REPO="XEHhq/XEHbrowse"
-DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/xehbrowse"
 BIN_DIR="${XEHBROWSE_INSTALL_DIR:-$HOME/.local/bin}"
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/xehbrowse"
 
 upgrade=0
 channel=""
@@ -39,20 +38,20 @@ have() { command -v "$1" >/dev/null 2>&1; }
 
 echo "==> XEHbrowse installer"
 
-# --- system dependencies (GTK4 + WebKitGTK + PyGObject) ---
+# --- system dependencies (GTK4 + WebKitGTK) ---
 if have apt-get; then
-    echo "==> installing system dependencies (GTK4 + WebKitGTK + PyGObject)..."
+    echo "==> installing system dependencies (GTK4 + WebKitGTK)..."
     sudo apt-get update -y
-    sudo apt-get install -y libgtk-4-0 libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1 python3-gi
+    sudo apt-get install -y libgtk-4-0 libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1
 elif have dnf; then
-    sudo dnf install -y gtk4 webkit2gtk-4.1 python3-gobject
+    sudo dnf install -y gtk4 webkit2gtk-4.1
 elif have pacman; then
-    echo "==> installing system dependencies (GTK4 + WebKitGTK + PyGObject)..."
-    sudo pacman -Sy --needed --noconfirm gtk4 webkit2gtk-4.1 python-gobject
+    echo "==> installing system dependencies (GTK4 + WebKitGTK)..."
+    sudo pacman -Sy --needed --noconfirm gtk4 webkit2gtk-4.1
 elif have zypper; then
-    sudo zypper install -y gtk4 webkit2gtk-4-1 python3-gobject
+    sudo zypper install -y gtk4 webkit2gtk-4-1
 else
-    echo "==> warning: no supported package manager found; install GTK4 + WebKitGTK and Python GObject manually" >&2
+    echo "==> warning: no supported package manager found; install GTK4 + WebKitGTK manually" >&2
 fi
 
 # --- choose a release channel ---
@@ -107,14 +106,14 @@ mkdir -p "$DATA_DIR" "$BIN_DIR"
 # --- download the release tarball for the chosen channel ---
 # Prefer the GitHub CLI (gh) to download the release asset. Fall back to curl
 # when gh is unavailable (releases are public, so a token is optional).
-ASSET_URL="https://github.com/$REPO/releases/download/$TAG/xehbrowse-linux.tar.gz"
+ASSET_URL="https://github.com/$REPO/releases/download/$TAG/xehbrowse-linux-x86_64-unknown-linux-gnu.tar.gz"
 DOWNLOADED=0
 
 if command -v gh >/dev/null 2>&1; then
     echo "==> downloading xehbrowse ($channel) via gh"
     if gh release download "$TAG" \
         --repo "$REPO" \
-        --pattern "xehbrowse-linux.tar.gz" \
+        --pattern "xehbrowse-linux-*.tar.gz" \
         --dir "$DATA_DIR" \
         --clobber 2>/dev/null; then
         DOWNLOADED=1
@@ -137,15 +136,15 @@ fi
 # --- extract the tarball ---
 echo "==> extracting xehbrowse to $DATA_DIR"
 tar -xzf "$DATA_DIR/xehbrowse-linux.tar.gz" -C "$DATA_DIR"
-# Tarball contains: xehbrowse-pkg/xehbrowse (launcher) and xehbrowse-pkg/xeHbrowse/ (package)
-EXTRACTED_DIR="$DATA_DIR/xehbrowse-pkg"
-LAUNCHER="$EXTRACTED_DIR/xehbrowse"
+# Tarball contains: xeHbrowse-pkg-x86_64-unknown-linux-gnu/xehb (binary)
+EXTRACTED_DIR=$(find "$DATA_DIR" -maxdepth 1 -type d -name 'xeHbrowse-pkg-*' | head -1)
+LAUNCHER="$EXTRACTED_DIR/xehb"
 
-# --- install command symlink ---
+# --- install command binary ---
 BIN_PATH="$BIN_DIR/$CMD"
 rm -f "$BIN_PATH"
-ln -s "$LAUNCHER" "$BIN_PATH"
-chmod +x "$LAUNCHER"
+cp "$LAUNCHER" "$BIN_PATH"
+chmod +x "$BIN_PATH"
 
 # --- desktop entry ---
 DESKTOP_DIR="$DATA_DIR/applications"

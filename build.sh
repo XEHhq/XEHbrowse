@@ -1,40 +1,42 @@
 #!/usr/bin/env bash
-# build.sh — build the xehbrowse release tarball (intended for CI).
+# build.sh — build XEHbrowse release binaries (intended for CI).
 #
 # Usage: ./build.sh
 #
-# Produces dist/xehbrowse-linux.tar.gz containing the xehbrowse launcher and
-# the xeHbrowse Python package, so the launcher works on any distro with
-# GTK4, WebKitGTK, and PyGObject installed.
+# Produces dist/xehbrowse-linux-<target>.tar.gz containing the xehbrowse
+// launcher binary and supporting files, built with Rust for Linux.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-echo "building xehbrowse release tarball..." >&2
+TARGET="${1:-x86_64-unknown-linux-gnu}"
 
-BUILD_DIR="dist/xehbrowse-pkg"
-rm -rf "$BUILD_DIR" dist/xehbrowse-linux.tar.gz
+echo "building xehbrowse release binary for ${TARGET}..." >&2
+
+cargo build --release --target "${TARGET}"
+
+BUILD_DIR="dist/xeHbrowse-pkg-${TARGET}"
+rm -rf "$BUILD_DIR" "dist/xehbrowse-linux-${TARGET}.tar.gz"
 mkdir -p "$BUILD_DIR"
 
-# Copy the xeHbrowse Python package.
-cp -r xeHbrowse "$BUILD_DIR/xeHbrowse"
+# Copy the compiled binaries
+cp "target/${TARGET}/release/xehb" "$BUILD_DIR/xehb"
+cp "target/${TARGET}/release/xehb-beta" "$BUILD_DIR/xehb-beta" 2>/dev/null || true
+cp "target/${TARGET}/release/xehb-alpha" "$BUILD_DIR/xehb-alpha" 2>/dev/null || true
 
-# Launcher script: resolves symlinks (readlink -f) so PYTHONPATH points to the
-# directory that actually contains the xeHbrowse package, not the symlink
-# location in ~/.local/bin.
+# Launcher wrapper script (wraps the binary with any env setup if needed)
 cat > "$BUILD_DIR/xehbrowse" <<'EOF'
 #!/bin/sh
 SCRIPT="$(readlink -f "$0")"
 DIR="$(cd "$(dirname "$SCRIPT")" && pwd)"
-export PYTHONPATH="$DIR"
-exec python3 -m xeHbrowse.app "$@"
+exec "${DIR}/xehb" "$@"
 EOF
 chmod +x "$BUILD_DIR/xehbrowse"
 
-# Create the tarball.
-tar -czf dist/xehbrowse-linux.tar.gz -C dist xehbrowse-pkg
+# Create the tarball
+tar -czf "dist/xehbrowse-linux-${TARGET}.tar.gz" -C dist "xeHbrowse-pkg-${TARGET}"
 rm -rf "$BUILD_DIR"
 
-echo "tarball: $ROOT/dist/xehbrowse-linux.tar.gz" >&2
-ls -lh "$ROOT/dist/xehbrowse-linux.tar.gz"
+echo "tarball: ${ROOT}/dist/xehbrowse-linux-${TARGET}.tar.gz" >&2
+ls -lh "${ROOT}/dist/xehbrowse-linux-${TARGET}.tar.gz"

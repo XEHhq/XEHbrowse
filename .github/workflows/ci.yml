@@ -16,20 +16,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Install Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          python-version: "3.11"
+          toolchain: stable
+          components: clippy, rustfmt
 
-      - name: Install Python dependencies
+      - name: Install system dependencies
         run: |
-          pip install --upgrade pip
-          pip install pytest
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
 
-      - name: Lint / type check
-        run: |
-          python -m py_compile xeHbrowse/*.py
-          python -m py_compile tests/*.py
+      - name: Format check
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy -- -D warnings
 
   test:
     runs-on: ubuntu-latest
@@ -38,48 +40,76 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Install Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          python-version: "3.11"
+          toolchain: stable
 
-      - name: Install Python dependencies
+      - name: Install system dependencies
         run: |
-          pip install --upgrade pip
-          pip install pytest
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
 
-      - name: Run unit tests (no display required)
-        run: |
-          python -m pytest -q
+      - name: Run unit tests
+        run: cargo test
 
   build-binary:
     needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    strategy:
+      matrix:
+        target: [x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          target: ${{ matrix.target }}
+
+      - name: Install system dependencies (GTK4 + WebKitGTK)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
+
+      - name: Install cross-compilation deps (aarch64)
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: |
+          sudo apt-get install -y gcc-aarch64-linux-gnu libgtk-4-dev:arm64 libwebkit2gtk-4.1-dev:arm64 libgdk-pixbuf2.0-dev:arm64
+
+      - name: Build release binary
+        run: |
+          cargo build --release --target ${{ matrix.target }}
+
+      - name: Package release tarball
+        run: |
+          mkdir -p dist/xeHbrowse-pkg
+          cp target/${{ matrix.target }}/release/xehb dist/xeHbrowse-pkg/xehb
+          cp target/${{ matrix.target }}/release/xehb-beta dist/xeHbrowse-pkg/xehb-beta 2>/dev/null || true
+          cp target/${{ matrix.target }}/release/xehb-alpha dist/xeHbrowse-pkg/xehb-alpha 2>/dev/null || true
+          tar -czf dist/xehbrowse-linux-${{ matrix.target }}.tar.gz -C dist xeHbrowse-pkg
+
+      - name: Upload release tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: xehbrowse-linux-${{ matrix.target }}
+          path: dist/xehbrowse-linux-${{ matrix.target }}.tar.gz
+
+  create-release:
+    needs: build-binary
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
         with:
-          python-version: "3.11"
-
-      - name: Install system dependencies (GTK4 + WebKitGTK + PyGObject)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 python3-gi
-
-      - name: Build release tarball
-        run: |
-          chmod +x build.sh
-          ./build.sh
-
-      - name: Upload release tarball
-        uses: actions/upload-artifact@v4
-        with:
-          name: xehbrowse-linux
-          path: dist/xehbrowse-linux.tar.gz
+          path: dist
 
       - name: Compute version for channel
         id: version
@@ -90,14 +120,14 @@ jobs:
             prod)    CHANNEL=stable ;;
           esac
           echo "CHANNEL=$CHANNEL" >> "$GITHUB_ENV"
-          VERSION=$(python -m xeHbrowse.version --channel "$CHANNEL")
+          VERSION=$(grep '^version' Cargo.toml | head -1 | sed 's/.*= *//;s/"//g')
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Create or update channel release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          case "$CHANNEL" in
+          case "${CHANNEL}" in
             alpha)  TAG="alpha";  TITLE="XEHbrowse Alpha $VERSION"  ;;
             beta)   TAG="beta";   TITLE="XEHbrowse Beta $VERSION"   ;;
             stable) TAG="stable"; TITLE="XEHbrowse Stable $VERSION" ;;
@@ -106,5 +136,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --yes 2>/dev/null || true
           fi
-          gh release create "$TAG" dist/xehbrowse-linux.tar.gz --title "$TITLE" \
+          gh release create "$TAG" dist/xehbrowse-linux-*.tar.gz --title "$TITLE" \
             --notes "Latest $CHANNEL build ($VERSION) from the $GITHUB_REF_NAME branch."
