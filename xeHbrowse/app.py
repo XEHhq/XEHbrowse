@@ -10,6 +10,35 @@ import sys
 from xeHbrowse import __version__
 
 
+def _gi_not_available() -> str:
+    """Helpful message when the gi Python module is not installed."""
+    return (
+        "The Python GObject bindings (gi) are not installed.\n"
+        "Install them:\n"
+        "  Arch Linux:   sudo pacman -S python-gobject\n"
+        "  Ubuntu/Debian: sudo apt-get install python3-gi\n"
+        "  Fedora:       sudo dnf install python3-gobject\n"
+    )
+
+
+def _namespace_not_available(namespace: str) -> str:
+    """Helpful message when a GI namespace version is not found."""
+    pkgs = {
+        "Gtk":   ("gtk4", "libgtk-4-dev", "gtk4"),
+        "WebKit2": ("webkit2gtk-4.1", "libwebkit2gtk-4.1-dev", "webkit2gtk-4.1"),
+        "Gdk":   ("gtk4", "libgtk-4-dev", "gtk4"),
+        "Pango": ("pango", "libpango-1.0-dev", "pango"),
+    }
+    pkg = pkgs.get(namespace, (namespace.lower(), namespace.lower(), namespace.lower()))
+    return (
+        f"The {namespace} GI namespace is not available.\n"
+        f"Install it:\n"
+        f"  Arch Linux:   sudo pacman -S {pkg[0]}\n"
+        f"  Ubuntu/Debian: sudo apt-get install {pkg[1]}\n"
+        f"  Fedora:       sudo dnf install {pkg[2]}\n"
+    )
+
+
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
 
@@ -19,16 +48,27 @@ def main(argv=None):
 
     try:
         from xeHbrowse.gi_versions import require_version
+    except ImportError:
+        print(_gi_not_available(), file=sys.stderr)
+        return 1
 
-        require_version("Gtk", ["4.0", "3.0"])
-        require_version("WebKit2", ["4.1", "4.0"])
-        require_version("Gdk", ["4.0", "3.0"])
-        require_version("Pango", ["1.0"])
+    namespaces = [
+        ("Gtk", ["4.0", "3.0"]),
+        ("WebKit2", ["4.1", "4.0"]),
+        ("Gdk", ["4.0", "3.0"]),
+        ("Pango", ["1.0"]),
+    ]
+    for ns, vers in namespaces:
+        try:
+            require_version(ns, vers)
+        except Exception:
+            print(_namespace_not_available(ns), file=sys.stderr)
+            return 1
 
+    try:
         from gi.repository import Gtk  # noqa: E402
-    except Exception:  # pragma: no cover - GTK/WebKit not installed
-        print("GTK4/WebKitGTK is not available in this environment.",
-              file=sys.stderr)
+    except Exception as exc:
+        print(f"GTK4/WebKitGTK is not available: {exc}", file=sys.stderr)
         return 1
 
     try:

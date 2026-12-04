@@ -336,9 +336,10 @@ def test_cli_no_args_fails_gracefully():
         [sys.executable, "-m", "xeHbrowse.app"],
         capture_output=True, text=True,
     )
-    # Without a display, GTK won't be available; should exit non-zero cleanly
+    # Without a display / GTK, should exit non-zero cleanly
     assert result.returncode != 0
-    assert "GTK4" in result.stderr or "WebKitGTK" in result.stderr or "not available" in result.stderr
+    assert ("GTK4" in result.stderr or "WebKitGTK" in result.stderr
+            or "not available" in result.stderr or "not installed" in result.stderr)
 
 
 def test_launcher_is_executable():
