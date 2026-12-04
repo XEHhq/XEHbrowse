@@ -5,9 +5,41 @@ This module is importable without a display so CI can lint/compile it without
 running a full GUI test (which requires xvfb).
 """
 
+import os
 import sys
 
 from xeHbrowse import __version__
+
+
+def _find_gi_module():
+    """Try to import gi, searching common locations if not on sys.path."""
+    try:
+        import gi  # type: ignore
+        return gi
+    except ImportError:
+        pass
+
+    import importlib.util
+
+    candidate_paths = [
+        "/usr/lib/python3.11/site-packages",
+        "/usr/lib/python3.10/site-packages",
+        "/usr/lib/python3.9/site-packages",
+        "/usr/local/lib/python3.11/dist-packages",
+        "/usr/lib/python3/dist-packages",
+        "/usr/lib/python3.11/dist-packages",
+    ]
+    for path in candidate_paths:
+        gi_dir = os.path.join(path, "gi")
+        if os.path.isdir(gi_dir) and path not in sys.path:
+            sys.path.insert(0, path)
+            try:
+                import gi  # type: ignore
+                return gi
+            except ImportError:
+                if path in sys.path:
+                    sys.path.remove(path)
+    return None
 
 
 def _gi_not_available() -> str:
@@ -46,6 +78,11 @@ def main(argv=None):
         print(f"xeHbrowse {__version__}")
         return 0
 
+    gi = _find_gi_module()
+    if gi is None:
+        print(_gi_not_available(), file=sys.stderr)
+        return 1
+
     try:
         # Import GI modules directly - this works even if the namespace is
         # already loaded by another library (e.g. WebKit2 loads Gtk 4.0
@@ -53,7 +90,7 @@ def main(argv=None):
         # that case, so we avoid it and import directly instead.
         from gi.repository import Gtk, WebKit2, Gdk, Pango  # noqa: F401
     except ImportError as exc:
-        print(_gi_not_available(), file=sys.stderr)
+        print(f"GTK4/WebKitGTK is not available: {exc}", file=sys.stderr)
         return 1
 
     try:
