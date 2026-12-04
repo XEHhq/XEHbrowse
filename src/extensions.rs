@@ -1,67 +1,46 @@
-pub const SHIMMED_CHROME_APIS: &[&str] = &[
-    "userScripts",
-    "privacy",
-    "browsingData",
-    "sessions",
-    "fileSystem",
-    "fontSettings",
-    "notifications",
-    "speech",
-    "oauth sign-in",
-];
-
-pub struct Extension {
-    pub id: String,
-    pub name: String,
-    pub version: String,
-    pub path: String,
-    pub enabled: bool,
-}
-
 pub struct Extensions {
-    extensions: std::collections::HashMap<String, Extension>,
-    enabled: bool,
+    extensions: std::collections::HashMap<String, ExtensionInfo>,
 }
 
 impl Extensions {
     pub fn new() -> Self {
         Extensions {
             extensions: std::collections::HashMap::new(),
-            enabled: false,
         }
     }
 
-    pub fn enable(&mut self) {
-        self.enabled = true;
-    }
-
-    pub fn disable(&mut self) {
-        self.enabled = false;
-    }
-
-    pub fn add(&mut self, ext_id: String, name: String, version: String, path: String) {
+    pub fn add(&mut self, id: &str, name: &str, version: &str, path: &str) {
         self.extensions.insert(
-            ext_id.clone(),
-            Extension {
-                id: ext_id,
-                name,
-                version,
-                path,
-                enabled: true,
+            id.to_string(),
+            ExtensionInfo {
+                id: id.to_string(),
+                name: name.to_string(),
+                version: version.to_string(),
+                path: path.to_string(),
             },
         );
     }
 
-    pub fn remove(&mut self, ext_id: &str) {
-        self.extensions.remove(ext_id);
+    pub fn remove(&mut self, id: &str) {
+        self.extensions.remove(id);
     }
 
-    pub fn all(&self) -> Vec<Extension> {
+    pub fn all(&self) -> Vec<ExtensionInfo> {
         self.extensions.values().cloned().collect()
     }
 
     pub fn shimmed_apis(&self) -> Vec<&'static str> {
-        SHIMMED_CHROME_APIS.to_vec()
+        vec![
+            "userScripts",
+            "privacy",
+            "browsingData",
+            "sessions",
+            "fileSystem",
+            "fontSettings",
+            "notifications",
+            "speech",
+            "oauth sign-in",
+        ]
     }
 }
 
@@ -69,4 +48,12 @@ impl Default for Extensions {
     fn default() -> Self {
         Self::new()
     }
+}
+
+#[derive(Clone)]
+pub struct ExtensionInfo {
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub path: String,
 }

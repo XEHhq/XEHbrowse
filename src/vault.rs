@@ -1,34 +1,14 @@
-pub struct Vault {
-    store: std::collections::HashMap<String, std::collections::HashMap<String, String>>,
-}
+pub struct Vault;
 
 impl Vault {
     pub fn new() -> Self {
-        Vault {
-            store: std::collections::HashMap::new(),
-        }
+        Vault
     }
 
-    pub fn save(&mut self, service: &str, account: &str, password: &str) {
-        self.store
-            .entry(service.to_string())
-            .or_default()
-            .insert(account.to_string(), password.to_string());
-    }
-
-    pub fn get(&self, service: &str, account: &str) -> Option<&str> {
-        self.store.get(service)?.get(account).map(|s| s.as_str())
-    }
-
-    pub fn delete(&mut self, service: &str, account: &str) {
-        if let Some(accounts) = self.store.get_mut(service) {
-            accounts.remove(account);
-        }
-    }
-
-    pub fn available(&self) -> bool {
-        false
-    }
+    pub fn save(&mut self, _service: &str, _account: &str, _password: &str) {}
+    pub fn get(&self, _service: &str, _account: &str) -> Option<String> { None }
+    pub fn delete(&mut self, _service: &str, _account: &str) {}
+    pub fn available(&self) -> bool { false }
 }
 
 impl Default for Vault {

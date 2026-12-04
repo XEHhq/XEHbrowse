@@ -1,12 +1,15 @@
 use crate::omnibox::Omnibox;
 use crate::tabs::TabManager;
 use crate::theme::Theme;
-use gtk::prelude::*;
-use gtk::ApplicationWindow;
-use gtk::Box;
-use gtk::Button;
-use gtk::Entry;
+use gtk4::ApplicationWindow;
+use gtk4::Box;
+use gtk4::Button;
+use gtk4::Entry;
 use gtk::Separator;
+use gtk::Stack;
+use gtk::Window;
+use gtk::WindowExt;
+use gtk::prelude::*;
 use webkit2gtk::WebView;
 
 pub struct BrowserWindow {
@@ -20,7 +23,7 @@ pub struct BrowserWindow {
 }
 
 impl BrowserWindow {
-    pub fn new(app: &gtk::Application) -> Self {
+    pub fn new(app: &gtk4::Application) -> Self {
         let window = ApplicationWindow::builder()
             .application(app)
             .title("XEHbrowse")
@@ -30,6 +33,8 @@ impl BrowserWindow {
             .build();
 
         let web_view = WebView::new();
+        web_view.set_hexpand(true);
+        web_view.set_vexpand(true);
         web_view.load_uri("https://example.com");
 
         let omnibox = Omnibox::new();

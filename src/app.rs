@@ -1,6 +1,6 @@
 use crate::browser::BrowserWindow;
 use crate::version;
-use gtk::Application;
+use gtk4::Application;
 
 pub fn run() {
     if std::env::args().any(|a| a == "--version" || a == "-v") {

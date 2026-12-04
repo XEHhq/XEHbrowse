@@ -15,11 +15,17 @@ impl FaviconStore {
         self.cache.get(uri)
     }
 
-    pub fn set(&mut self, uri: String, pixbuf: Bytes) {
-        self.cache.insert(uri, pixbuf);
+    pub fn set(&mut self, uri: &str, data: Vec<u8>) {
+        self.cache.insert(uri.to_string(), data);
     }
 
     pub fn clear(&mut self, uri: &str) {
         self.cache.remove(uri);
+    }
+}
+
+impl Default for FaviconStore {
+    fn default() -> Self {
+        Self::new()
     }
 }

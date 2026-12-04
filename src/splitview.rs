@@ -1,59 +1,33 @@
-use crate::browser::BrowserWindow;
-use gtk::Paned;
-use webkit2gtk::WebView;
-
 pub struct SplitView {
-    paned: Paned,
-    left: WebView,
-    right: WebView,
-    on_merge_back: Option<Box<dyn Fn()>>,
+    left_uri: String,
+    right_uri: String,
 }
 
 impl SplitView {
-    pub fn new(on_merge_back: impl Fn() + 'static, left_uri: &str, right_uri: &str) -> Self {
-        let paned = Paned::builder()
-            .orientation(gtk::Orientation::Horizontal)
-            .wide_handle(true)
-            .build();
-
-        let left = WebView::new();
-        left.set_hexpand(true);
-        left.set_vexpand(true);
-        left.load_uri(left_uri);
-
-        let right = WebView::new();
-        right.set_hexpand(true);
-        right.set_vexpand(true);
-        right.load_uri(right_uri);
-
-        paned.set_start_child(Some(&left));
-        paned.set_end_child(Some(&right));
-
+    pub fn new(left_uri: &str, right_uri: &str) -> Self {
         SplitView {
-            paned,
-            left,
-            right,
-            on_merge_back: Some(Box::new(on_merge_back)),
+            left_uri: left_uri.to_string(),
+            right_uri: right_uri.to_string(),
         }
     }
 
-    pub fn paned(&self) -> &Paned {
-        &self.paned
-    }
+    pub fn left_uri(&self) -> &str { &self.left_uri }
+    pub fn right_uri(&self) -> &str { &self.right_uri }
 
     pub fn set_left_uri(&mut self, uri: &str) {
-        self.left.load_uri(uri);
+        self.left_uri = uri.to_string();
     }
 
     pub fn set_right_uri(&mut self, uri: &str) {
-        self.right.load_uri(uri);
+        self.right_uri = uri.to_string();
     }
+}
 
-    pub fn left_uri(&self) -> Option<String> {
-        self.left.uri()
-    }
-
-    pub fn right_uri(&self) -> Option<String> {
-        self.right.uri()
+impl Default for SplitView {
+    fn default() -> Self {
+        SplitView {
+            left_uri: "https://example.com".to_string(),
+            right_uri: "https://example.com".to_string(),
+        }
     }
 }

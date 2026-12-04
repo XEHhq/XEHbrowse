@@ -7,12 +7,12 @@ impl Omnibox {
         Omnibox { uri: String::new() }
     }
 
-    pub fn set_uri(&mut self, uri: &str) {
-        self.uri = uri.to_string();
+    pub fn entry(&self) -> &str {
+        &self.uri
     }
 
-    pub fn uri(&self) -> &str {
-        &self.uri
+    pub fn set_uri(&mut self, uri: &str) {
+        self.uri = uri.to_string();
     }
 
     pub fn normalize(&self, uri: &str) -> Option<String> {

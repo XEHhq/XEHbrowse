@@ -1,17 +1,3 @@
-pub const READER_CSS: &str = r#"
-article, .article, .post, .entry, main, [role=main] {
-    max-width: 720px;
-    margin: 2rem auto;
-    font-size: 1.15rem;
-    line-height: 1.7;
-    color: #1a1a1a;
-}
-header, nav, aside, .sidebar, .advertisement, .ads, .cookie-banner,
-#comments, .related, .share, .newsletter, footer {
-    display: none !important;
-}
-"#;
-
 pub struct Reader {
     enabled: bool,
 }

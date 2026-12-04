@@ -19,21 +19,10 @@ impl KeepAwake {
         } else {
             self.awake.remove(uri);
         }
-        self._apply_inhibitor();
     }
 
     pub fn clear(&mut self) {
         self.awake.clear();
-        self._release_inhibitor();
-    }
-
-    fn _apply_inhibitor(&self) {
-        // Placeholder for systemd-inhibit ("idle" + "sleep").
-        // Wire up when a signing/inhibitor path is available at release.
-    }
-
-    fn _release_inhibitor(&self) {
-        // Placeholder
     }
 }
 

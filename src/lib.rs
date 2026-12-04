@@ -3,7 +3,7 @@ mod browser;
 mod omnibox;
 mod reader;
 mod shield;
-pub mod tabs;
+mod tabs;
 pub mod theme;
 pub mod storage;
 pub mod vault;
