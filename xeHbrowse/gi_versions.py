@@ -13,15 +13,10 @@ Usage:
 """
 
 import glob
-import os
 import importlib
+import os
 
-_GI_AVAILABLE = False
-try:
-    import gi  # type: ignore
-    _GI_AVAILABLE = True
-except ImportError:
-    gi = None  # type: ignore[assignment]
+import gi  # type: ignore
 
 
 def _discover_available_versions(namespace: str) -> list[str]:
@@ -74,6 +69,14 @@ def require_version(namespace: str, versions: list[str] | None = None) -> str:
                 return version
             except Exception as exc:
                 last_error = exc
+                # If the namespace is already loaded with a different version,
+                # try importing the module directly - if that works, we're fine.
+                if "already loaded" in str(exc):
+                    try:
+                        importlib.import_module(f"gi.repository.{namespace}")
+                        return version
+                    except ImportError:
+                        pass
 
     # Fall back to auto-discovery from GI typelib directories
     for version in _discover_available_versions(namespace):
@@ -82,6 +85,12 @@ def require_version(namespace: str, versions: list[str] | None = None) -> str:
             return version
         except Exception as exc:
             last_error = exc
+            if "already loaded" in str(exc):
+                try:
+                    importlib.import_module(f"gi.repository.{namespace}")
+                    return version
+                except ImportError:
+                    pass
 
     if last_error is not None:
         raise last_error
