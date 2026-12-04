@@ -1,6 +1,6 @@
 use gtk::CssProvider;
-use gtk::StyleContext;
 use gtk::Settings;
+use gtk::StyleContext;
 
 pub struct LIGHT {
     pub bg: &'static str,
@@ -110,10 +110,15 @@ impl Theme {
             }}
             separator {{ color: {}; }}
             "#,
-            c.bg, c.text,
+            c.bg,
             c.text,
-            c.surface, c.text, c.border,
-            c.surface, c.text, c.border,
+            c.text,
+            c.surface,
+            c.text,
+            c.border,
+            c.surface,
+            c.text,
+            c.border,
             c.accent,
             c.border
         );

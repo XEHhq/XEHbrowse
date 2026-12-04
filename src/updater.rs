@@ -50,7 +50,11 @@ impl Updater {
 
     fn _fetch_latest(&mut self) -> Option<(String, String)> {
         let client = Client::new();
-        let resp = client.get(GITHUB_API_RELEASES).timeout(std::time::Duration::from_secs(15)).send().ok()?;
+        let resp = client
+            .get(GITHUB_API_RELEASES)
+            .timeout(std::time::Duration::from_secs(15))
+            .send()
+            .ok()?;
         if !resp.status().is_success() {
             return None;
         }

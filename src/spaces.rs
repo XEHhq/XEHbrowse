@@ -5,7 +5,10 @@ use std::path::PathBuf;
 fn data_dir() -> PathBuf {
     let env = std::env::var("XDG_DATA_HOME").ok();
     let base = env.map(PathBuf::from).unwrap_or_else(|| {
-        dirs::home_dir().unwrap_or_default().join(".local").join("share")
+        dirs::home_dir()
+            .unwrap_or_default()
+            .join(".local")
+            .join("share")
     });
     base.join("xeHbrowse")
 }
@@ -40,9 +43,7 @@ pub struct Spaces {
 
 impl Spaces {
     pub fn new() -> Self {
-        let spaces = load_spaces().unwrap_or_else(|| {
-            serde_json::json!({"Default": {"tabs": []}})
-        });
+        let spaces = load_spaces().unwrap_or_else(|| serde_json::json!({"Default": {"tabs": []}}));
         let active = "Default".to_string();
         Spaces { spaces, active }
     }
@@ -68,7 +69,12 @@ impl Spaces {
     }
 
     pub fn create(&mut self, name: &str) -> String {
-        if !self.spaces.as_object().map(|m| m.contains_key(name)).unwrap_or(false) {
+        if !self
+            .spaces
+            .as_object()
+            .map(|m| m.contains_key(name))
+            .unwrap_or(false)
+        {
             self.spaces
                 .as_object_mut()
                 .unwrap()
@@ -79,7 +85,12 @@ impl Spaces {
     }
 
     pub fn switch(&mut self, name: &str) -> String {
-        if self.spaces.as_object().map(|m| m.contains_key(name)).unwrap_or(false) {
+        if self
+            .spaces
+            .as_object()
+            .map(|m| m.contains_key(name))
+            .unwrap_or(false)
+        {
             self.active = name.to_string();
         }
         self.active.clone()

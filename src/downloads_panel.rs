@@ -1,8 +1,8 @@
 use crate::storage::Downloads;
 use gtk::Box;
+use gtk::Label;
 use gtk::ListBox;
 use gtk::ListBoxRow;
-use gtk::Label;
 use gtk::ScrolledWindow;
 use gtk::Separator;
 use pango::EllipsizeMode;

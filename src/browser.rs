@@ -15,6 +15,7 @@ use crate::updater::Updater;
 use crate::vault::Vault;
 use gdk::Display;
 use glib::clone;
+use gtk::prelude::*;
 use gtk::Box;
 use gtk::Button;
 use gtk::CssProvider;
@@ -29,7 +30,6 @@ use gtk::Stack;
 use gtk::StyleContext;
 use gtk::Window;
 use gtk::WindowExt;
-use gtk::prelude::*;
 use pango::EllipsizeMode;
 use webkit2gtk::WebView;
 
@@ -207,10 +207,7 @@ impl BrowserWindow {
             .build();
 
         // Content stack
-        let stack = Stack::builder()
-            .hexpand(true)
-            .vexpand(true)
-            .build();
+        let stack = Stack::builder().hexpand(true).vexpand(true).build();
         root.append(&stack);
 
         // Downloads panel
@@ -309,7 +306,8 @@ impl BrowserWindow {
         if let Some(tab) = self.tabs.active_tab() {
             self.omnibox.set_uri(&tab.uri);
             self.back_button.set_sensitive(tab.web_view.can_go_back());
-            self.forward_button.set_sensitive(tab.web_view.can_go_forward());
+            self.forward_button
+                .set_sensitive(tab.web_view.can_go_forward());
             self.window.set_title(&format!("{} — XEHbrowse", tab.title));
         }
     }
@@ -353,7 +351,12 @@ impl BrowserWindow {
     fn _on_theme_toggle(&mut self) {
         let order = [ThemeMode::System, ThemeMode::Light, ThemeMode::Dark];
         let cur = self.theme.mode();
-        let nxt = order.iter().cycle().skip_while(|&m| *m != cur).nth(1).unwrap_or(&ThemeMode::System);
+        let nxt = order
+            .iter()
+            .cycle()
+            .skip_while(|&m| *m != cur)
+            .nth(1)
+            .unwrap_or(&ThemeMode::System);
         self.theme.set_mode(*nxt);
     }
 
@@ -371,9 +374,12 @@ impl BrowserWindow {
             if index < self.tabs.tab_count() {
                 let tab = &self.tabs.tabs()[index];
                 let uri = tab.web_view.uri().unwrap_or_default();
-                let pip = PictureInPicture::new(&uri, Box::new(move || {
-                    // Close handler
-                }));
+                let pip = PictureInPicture::new(
+                    &uri,
+                    Box::new(move || {
+                        // Close handler
+                    }),
+                );
                 self._pip_windows.insert(index, pip);
             }
         }
@@ -384,7 +390,10 @@ impl BrowserWindow {
             self._close_split_view();
         } else {
             if let Some(tab) = self.tabs.active_tab() {
-                let uri = tab.web_view.uri().unwrap_or_else(|| "https://example.com".to_string());
+                let uri = tab
+                    .web_view
+                    .uri()
+                    .unwrap_or_else(|| "https://example.com".to_string());
                 let split = SplitView::new(|| {}, &uri);
                 self.stack.add_named(split.paned(), "split");
                 self._split_view = Some(split);

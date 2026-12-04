@@ -5,7 +5,10 @@ use std::path::PathBuf;
 fn data_dir() -> PathBuf {
     let env = std::env::var("XDG_DATA_HOME").ok();
     let base = env.map(PathBuf::from).unwrap_or_else(|| {
-        dirs::home_dir().unwrap_or_default().join(".local").join("share")
+        dirs::home_dir()
+            .unwrap_or_default()
+            .join(".local")
+            .join("share")
     });
     base.join("xeHbrowse")
 }
@@ -32,7 +35,10 @@ fn load(name: &str, default: serde_json::Value) -> serde_json::Value {
 fn save(name: &str, data: &serde_json::Value) {
     ensure_dir();
     let path = store_path(name);
-    let tmp = path.with_extension(format!("{}.tmp", path.extension().unwrap_or_default().to_string_lossy()));
+    let tmp = path.with_extension(format!(
+        "{}.tmp",
+        path.extension().unwrap_or_default().to_string_lossy()
+    ));
     if let Ok(json) = serde_json::to_string_pretty(data) {
         let _ = fs::write(&tmp, &json);
         let _ = std::fs::rename(&tmp, &path);
@@ -52,23 +58,30 @@ pub struct History {
 
 impl History {
     pub fn new() -> Self {
-        let entries: Vec<HistoryEntry> = match load("history.json", serde_json::Value::Array(vec![])) {
-            serde_json::Value::Array(arr) => arr.into_iter().filter_map(|v| serde_json::from_value(v).ok()).collect(),
-            _ => vec![],
-        };
+        let entries: Vec<HistoryEntry> =
+            match load("history.json", serde_json::Value::Array(vec![])) {
+                serde_json::Value::Array(arr) => arr
+                    .into_iter()
+                    .filter_map(|v| serde_json::from_value(v).ok())
+                    .collect(),
+                _ => vec![],
+            };
         History { entries }
     }
 
     pub fn add(&mut self, uri: &str, title: &str) {
         self.entries.retain(|e| e.uri != uri);
-        self.entries.insert(0, HistoryEntry {
-            uri: uri.to_string(),
-            title: title.to_string(),
-            visited_at: std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_secs_f64(),
-        });
+        self.entries.insert(
+            0,
+            HistoryEntry {
+                uri: uri.to_string(),
+                title: title.to_string(),
+                visited_at: std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_secs_f64(),
+            },
+        );
         self.entries.truncate(5000);
         self.save();
     }
@@ -96,10 +109,14 @@ pub struct Bookmarks {
 
 impl Bookmarks {
     pub fn new() -> Self {
-        let entries: Vec<BookmarkEntry> = match load("bookmarks.json", serde_json::Value::Array(vec![])) {
-            serde_json::Value::Array(arr) => arr.into_iter().filter_map(|v| serde_json::from_value(v).ok()).collect(),
-            _ => vec![],
-        };
+        let entries: Vec<BookmarkEntry> =
+            match load("bookmarks.json", serde_json::Value::Array(vec![])) {
+                serde_json::Value::Array(arr) => arr
+                    .into_iter()
+                    .filter_map(|v| serde_json::from_value(v).ok())
+                    .collect(),
+                _ => vec![],
+            };
         Bookmarks { entries }
     }
 
@@ -151,10 +168,14 @@ pub struct Downloads {
 
 impl Downloads {
     pub fn new() -> Self {
-        let entries: Vec<DownloadEntry> = match load("downloads.json", serde_json::Value::Array(vec![])) {
-            serde_json::Value::Array(arr) => arr.into_iter().filter_map(|v| serde_json::from_value(v).ok()).collect(),
-            _ => vec![],
-        };
+        let entries: Vec<DownloadEntry> =
+            match load("downloads.json", serde_json::Value::Array(vec![])) {
+                serde_json::Value::Array(arr) => arr
+                    .into_iter()
+                    .filter_map(|v| serde_json::from_value(v).ok())
+                    .collect(),
+                _ => vec![],
+            };
         Downloads { entries }
     }
 

@@ -5,7 +5,10 @@ use std::path::PathBuf;
 fn data_dir() -> PathBuf {
     let env = std::env::var("XDG_DATA_HOME").ok();
     let base = env.map(PathBuf::from).unwrap_or_else(|| {
-        dirs::home_dir().unwrap_or_default().join(".local").join("share")
+        dirs::home_dir()
+            .unwrap_or_default()
+            .join(".local")
+            .join("share")
     });
     base.join("xeHbrowse")
 }
@@ -44,10 +47,7 @@ pub fn load_session() -> Option<Vec<TabEntry>> {
     if !path.exists() {
         return None;
     }
-    let data: serde_json::Value = fs::read_to_string(&path)
-        .ok()?
-        .parse()
-        .ok()?;
+    let data: serde_json::Value = fs::read_to_string(&path).ok()?.parse().ok()?;
     let tabs = data.get("tabs")?.as_array()?;
     if tabs.is_empty() {
         return None;
@@ -63,4 +63,3 @@ pub fn load_session() -> Option<Vec<TabEntry>> {
             .collect(),
     )
 }
-
