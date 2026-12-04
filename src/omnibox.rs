@@ -7,7 +7,7 @@ impl Omnibox {
         Omnibox { uri: String::new() }
     }
 
-    pub fn entry(&self) -> &str {
+    pub fn entry_text(&self) -> &str {
         &self.uri
     }
 

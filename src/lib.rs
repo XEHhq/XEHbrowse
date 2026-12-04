@@ -1,22 +1,20 @@
 mod app;
 mod browser;
-pub mod downloads_panel;
-pub mod extensions;
-pub mod favicon;
-pub mod keep_awake;
+mod downloads_panel;
+mod extensions;
+mod favicon;
+mod keep_awake;
 mod omnibox;
-mod reader;
-pub mod session;
-mod shield;
-pub mod spaces;
+mod pip;
+pub mod reader;
+mod splitshield;
 pub mod splitview;
+pub mod spaces;
 pub mod storage;
-mod tabs;
 pub mod theme;
 pub mod updater;
 pub mod vault;
-
-mod pip;
+pub mod version;
 
 pub fn run() {
     app::run();
