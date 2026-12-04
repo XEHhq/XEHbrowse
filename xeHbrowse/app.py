@@ -66,16 +66,15 @@ def main(argv=None):
             return 1
 
     try:
-        from gi.repository import Gtk  # noqa: E402
+        from gi.repository import Gtk, WebKit2  # noqa: E402
     except Exception as exc:
         print(f"GTK4/WebKitGTK is not available: {exc}", file=sys.stderr)
         return 1
 
     try:
         from xeHbrowse.browser import BrowserWindow
-    except Exception:  # pragma: no cover - GTK/WebKit not installed
-        print("GTK4/WebKitGTK is not available in this environment.",
-              file=sys.stderr)
+    except Exception as exc:
+        print(f"GTK4/WebKitGTK is not available: {exc}", file=sys.stderr)
         return 1
 
     app = Gtk.Application(application_id="org.xehhq.xeHbrowse")
