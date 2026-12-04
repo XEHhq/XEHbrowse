@@ -1,8 +1,6 @@
 use crate::browser::BrowserWindow;
 use crate::version;
-use glib::Bytes;
 use gtk::Application;
-use std::process::exit;
 
 pub fn run() {
     if std::env::args().any(|a| a == "--version" || a == "-v") {

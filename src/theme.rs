@@ -1,14 +1,61 @@
-use gtk::CssProvider;
-use gtk::Settings;
-use gtk::StyleContext;
+pub const LIGHT_BG: &str = "#ffffff";
+pub const LIGHT_SURFACE: &str = "#f7f7f7";
+pub const LIGHT_TEXT: &str = "#1a1a1a";
+pub const LIGHT_MUTED: &str = "#666666";
+pub const LIGHT_ACCENT: &str = "#0a74da";
+pub const LIGHT_BORDER: &str = "#d9d9d9";
 
-pub struct LIGHT {
-    pub bg: &'static str,
-    pub surface: &'static str,
-    pub text: &'static str,
-    pub muted: &'static str,
-    pub accent: &'static str,
-    pub border: &'static str,
+pub const DARK_BG: &str = "#1a1a1a";
+pub const DARK_SURFACE: &str = "#252525";
+pub const DARK_TEXT: &str = "#e5e5e5";
+pub const DARK_MUTED: &str = "#999999";
+pub const DARK_ACCENT: &str = "#3a9df5";
+pub const DARK_BORDER: &str = "#3a3a3a";
+
+pub struct Theme {
+    mode: ThemeMode,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ThemeMode {
+    System,
+    Light,
+    Dark,
+}
+
+impl Theme {
+    pub fn new() -> Self {
+        Theme {
+            mode: ThemeMode::System,
+        }
+    }
+
+    pub fn set_mode(&mut self, mode: ThemeMode) {
+        self.mode = mode;
+    }
+
+    pub fn mode(&self) -> ThemeMode {
+        self.mode
+    }
+
+    pub fn colors(&self) -> (&'static str, &'static str, &'static str, &'static str, &'static str, &'static str) {
+        match self.mode {
+            ThemeMode::Light => (
+                LIGHT_BG, LIGHT_SURFACE, LIGHT_TEXT, LIGHT_MUTED, LIGHT_ACCENT, LIGHT_BORDER,
+            ),
+            ThemeMode::Dark => (
+                DARK_BG, DARK_SURFACE, DARK_TEXT, DARK_MUTED, DARK_ACCENT, DARK_BORDER,
+            ),
+            ThemeMode::System => {
+                if cfg!(target_os = "linux") {
+                    // Default to light for now; system detection can be added later
+                    LIGHT_VALUES
+                } else {
+                    LIGHT_VALUES
+                }
+            }
+        }
+    }
 }
 
 pub const LIGHT_VALUES: LIGHT = LIGHT {
@@ -29,104 +76,11 @@ pub const DARK_VALUES: LIGHT = LIGHT {
     border: "#3a3a3a",
 };
 
-pub struct Theme {
-    window: gtk::Window,
-    provider: CssProvider,
-    mode: ThemeMode,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum ThemeMode {
-    System,
-    Light,
-    Dark,
-}
-
-impl Theme {
-    pub fn new(window: &gtk::Window) -> Self {
-        let provider = CssProvider::new();
-        let theme = Theme {
-            window: window.clone(),
-            provider,
-            mode: ThemeMode::System,
-        };
-        theme.apply();
-        theme
-    }
-
-    fn colors(&self) -> &LIGHT {
-        match self.mode {
-            ThemeMode::Light => &LIGHT_VALUES,
-            ThemeMode::Dark => &DARK_VALUES,
-            ThemeMode::System => {
-                if let Some(settings) = Settings::default() {
-                    if settings.property_bool("gtk-application-prefer-dark-theme") {
-                        return &DARK_VALUES;
-                    }
-                }
-                &LIGHT_VALUES
-            }
-        }
-    }
-
-    pub fn set_mode(&mut self, mode: ThemeMode) {
-        self.mode = mode;
-        self.apply();
-    }
-
-    pub fn mode(&self) -> ThemeMode {
-        self.mode
-    }
-
-    fn apply(&self) {
-        let c = self.colors();
-        let css = format!(
-            r#"
-            window {{
-                background-color: {};
-                color: {};
-                font-family: system-ui, sans-serif;
-            }}
-            box {{ color: {}; }}
-            entry {{
-                background-color: {};
-                color: {};
-                border: 1px solid {};
-                border-radius: 6px;
-                padding: 6px 10px;
-                min-height: 34px;
-            }}
-            button {{
-                background-color: {};
-                color: {};
-                border: 1px solid {};
-                border-radius: 6px;
-                padding: 6px 10px;
-                min-height: 32px;
-            }}
-            button.active-tab {{
-                font-weight: bold;
-                border-bottom: 2px solid {};
-            }}
-            separator {{ color: {}; }}
-            "#,
-            c.bg,
-            c.text,
-            c.text,
-            c.surface,
-            c.text,
-            c.border,
-            c.surface,
-            c.text,
-            c.border,
-            c.accent,
-            c.border
-        );
-        self.provider.load_from_data(css.as_bytes()).ok();
-        StyleContext::add_provider_for_display(
-            &self.window.display(),
-            &self.provider,
-            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-        );
-    }
+pub struct LIGHT {
+    pub bg: &'static str,
+    pub surface: &'static str,
+    pub text: &'static str,
+    pub muted: &'static str,
+    pub accent: &'static str,
+    pub border: &'static str,
 }

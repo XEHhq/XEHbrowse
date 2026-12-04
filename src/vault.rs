@@ -1,5 +1,3 @@
-use crate::storage::Downloads;
-
 pub struct Vault {
     store: std::collections::HashMap<String, std::collections::HashMap<String, String>>,
 }

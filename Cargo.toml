@@ -30,11 +30,3 @@ panic = "abort"
 [[bin]]
 name = "xehb"
 path = "src/main.rs"
-
-[[bin]]
-name = "xehb-beta"
-path = "src/main.rs"
-
-[[bin]]
-name = "xehb-alpha"
-path = "src/main.rs"

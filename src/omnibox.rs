@@ -1,28 +1,20 @@
-use gtk::Entry;
-
 pub struct Omnibox {
-    entry: Entry,
+    uri: String,
 }
 
 impl Omnibox {
     pub fn new() -> Self {
-        let entry = Entry::builder()
-            .hexpand(true)
-            .placeholder_text("Type an address or a search term")
-            .build();
-        Omnibox { entry }
+        Omnibox {
+            uri: String::new(),
+        }
     }
 
-    pub fn entry(&self) -> &Entry {
-        &self.entry
+    pub fn set_uri(&mut self, uri: &str) {
+        self.uri = uri.to_string();
     }
 
-    pub fn set_uri(&self, uri: &str) {
-        self.entry.set_text(uri);
-    }
-
-    pub fn uri(&self) -> String {
-        self.entry.text().strip().to_string()
+    pub fn uri(&self) -> &str {
+        &self.uri
     }
 
     pub fn normalize(&self, uri: &str) -> Option<String> {
@@ -37,12 +29,5 @@ impl Omnibox {
             return Some(format!("https://{}", uri));
         }
         Some(uri.to_string())
-    }
-
-    pub fn connect_activate<F>(&self, f: F)
-    where
-        F: Fn(&Entry) + 'static,
-    {
-        self.entry.connect_activate(f);
     }
 }
