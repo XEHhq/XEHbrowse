@@ -8,9 +8,7 @@ impl Session {
     }
 
     pub fn save(&self, _tabs: &[crate::tabs::Tab]) {}
-    pub fn load(&self) -> Option<Vec<String>> {
-        None
-    }
+    pub fn load(&self) -> Option<Vec<String>> { None }
 }
 
 impl Default for Session {
