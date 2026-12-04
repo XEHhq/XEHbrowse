@@ -11,8 +11,12 @@ impl SplitView {
         }
     }
 
-    pub fn left_uri(&self) -> &str { &self.left_uri }
-    pub fn right_uri(&self) -> &str { &self.right_uri }
+    pub fn left_uri(&self) -> &str {
+        &self.left_uri
+    }
+    pub fn right_uri(&self) -> &str {
+        &self.right_uri
+    }
 
     pub fn set_left_uri(&mut self, uri: &str) {
         self.left_uri = uri.to_string();

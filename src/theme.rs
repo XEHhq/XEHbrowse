@@ -11,7 +11,9 @@ pub enum ThemeMode {
 
 impl Theme {
     pub fn new() -> Self {
-        Theme { mode: ThemeMode::System }
+        Theme {
+            mode: ThemeMode::System,
+        }
     }
 
     pub fn set_mode(&mut self, mode: ThemeMode) {

@@ -1,15 +1,15 @@
 use crate::omnibox::Omnibox;
 use crate::tabs::TabManager;
 use crate::theme::Theme;
-use gtk4::ApplicationWindow;
-use gtk4::Box;
-use gtk4::Button;
-use gtk4::Entry;
+use gtk::prelude::*;
 use gtk::Separator;
 use gtk::Stack;
 use gtk::Window;
 use gtk::WindowExt;
-use gtk::prelude::*;
+use gtk4::ApplicationWindow;
+use gtk4::Box;
+use gtk4::Button;
+use gtk4::Entry;
 use webkit2gtk::WebView;
 
 pub struct BrowserWindow {
