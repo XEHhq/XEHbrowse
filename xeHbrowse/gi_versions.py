@@ -14,8 +14,14 @@ Usage:
 
 import glob
 import os
+import importlib
 
-import gi  # type: ignore
+_GI_AVAILABLE = False
+try:
+    import gi  # type: ignore
+    _GI_AVAILABLE = True
+except ImportError:
+    gi = None  # type: ignore[assignment]
 
 
 def _discover_available_versions(namespace: str) -> list[str]:
@@ -47,7 +53,17 @@ def require_version(namespace: str, versions: list[str] | None = None) -> str:
     versions are auto-discovered from GI typelib directories.
 
     Raises ValueError if none of the versions are available.
+    Raises ImportError if the gi module itself is not installed.
     """
+    if gi is None:
+        raise ImportError(
+            "The Python GObject bindings (gi module) are not installed.\n"
+            "Install them:\n"
+            "  Arch Linux:   sudo pacman -S python-gobject\n"
+            "  Ubuntu/Debian: sudo apt-get install python3-gi\n"
+            "  Fedora:       sudo dnf install python3-gobject\n"
+        )
+
     last_error: Exception | None = None
 
     # Try explicit versions first (if provided)
