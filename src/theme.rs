@@ -38,13 +38,32 @@ impl Theme {
         self.mode
     }
 
-    pub fn colors(&self) -> (&'static str, &'static str, &'static str, &'static str, &'static str, &'static str) {
+    pub fn colors(
+        &self,
+    ) -> (
+        &'static str,
+        &'static str,
+        &'static str,
+        &'static str,
+        &'static str,
+        &'static str,
+    ) {
         match self.mode {
             ThemeMode::Light => (
-                LIGHT_BG, LIGHT_SURFACE, LIGHT_TEXT, LIGHT_MUTED, LIGHT_ACCENT, LIGHT_BORDER,
+                LIGHT_BG,
+                LIGHT_SURFACE,
+                LIGHT_TEXT,
+                LIGHT_MUTED,
+                LIGHT_ACCENT,
+                LIGHT_BORDER,
             ),
             ThemeMode::Dark => (
-                DARK_BG, DARK_SURFACE, DARK_TEXT, DARK_MUTED, DARK_ACCENT, DARK_BORDER,
+                DARK_BG,
+                DARK_SURFACE,
+                DARK_TEXT,
+                DARK_MUTED,
+                DARK_ACCENT,
+                DARK_BORDER,
             ),
             ThemeMode::System => {
                 if cfg!(target_os = "linux") {

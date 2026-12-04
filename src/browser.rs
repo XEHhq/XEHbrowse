@@ -1,12 +1,12 @@
 use crate::omnibox::Omnibox;
 use crate::tabs::TabManager;
 use crate::theme::Theme;
+use gtk::prelude::*;
 use gtk::ApplicationWindow;
 use gtk::Box;
 use gtk::Button;
 use gtk::Entry;
 use gtk::Separator;
-use gtk::prelude::*;
 use webkit2gtk::WebView;
 
 pub struct BrowserWindow {

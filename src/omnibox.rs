@@ -4,9 +4,7 @@ pub struct Omnibox {
 
 impl Omnibox {
     pub fn new() -> Self {
-        Omnibox {
-            uri: String::new(),
-        }
+        Omnibox { uri: String::new() }
     }
 
     pub fn set_uri(&mut self, uri: &str) {

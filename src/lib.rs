@@ -1,20 +1,20 @@
 mod app;
 mod browser;
+pub mod downloads_panel;
+pub mod extensions;
+pub mod favicon;
+pub mod keep_awake;
 mod omnibox;
 mod reader;
+pub mod session;
 mod shield;
+pub mod spaces;
+pub mod splitview;
+pub mod storage;
 pub mod tabs;
 pub mod theme;
-pub mod storage;
-pub mod vault;
-pub mod session;
-pub mod splitview;
-pub mod spaces;
-pub mod keep_awake;
 pub mod updater;
-pub mod downloads_panel;
-pub mod favicon;
-pub mod extensions;
+pub mod vault;
 
 mod pip;
 
