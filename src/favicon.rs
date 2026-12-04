@@ -1,7 +1,5 @@
-use glib::Bytes;
-
 pub struct FaviconStore {
-    cache: std::collections::HashMap<String, Bytes>,
+    cache: std::collections::HashMap<String, Vec<u8>>,
 }
 
 impl FaviconStore {
@@ -11,7 +9,7 @@ impl FaviconStore {
         }
     }
 
-    pub fn get(&self, uri: &str) -> Option<&Bytes> {
+    pub fn get(&self, uri: &str) -> Option<&Vec<u8>> {
         self.cache.get(uri)
     }
 

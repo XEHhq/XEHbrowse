@@ -1,5 +1,6 @@
 use crate::favicon::FaviconStore;
 use webkit2gtk::WebView;
+use webkit2gtk::WebViewExt;
 
 pub struct Tab {
     pub web_view: WebView,

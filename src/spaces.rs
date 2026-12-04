@@ -1,6 +1,6 @@
 pub struct Spaces {
-    active: String,
     spaces: std::collections::HashMap<String, Vec<String>>,
+    active: String,
 }
 
 impl Spaces {
@@ -17,8 +17,8 @@ impl Spaces {
         self.spaces.keys().cloned().collect()
     }
 
-    pub fn active(&self) -> &str {
-        &self.active
+    pub fn active(&self) -> String {
+        self.active.clone()
     }
 
     pub fn switch(&mut self, name: &str) {
@@ -28,13 +28,23 @@ impl Spaces {
     }
 
     pub fn add_tab(&mut self, uri: &str) {
-        if let Some(tabs) = self.spaces.get_mut(self.active()) {
+        if let Some(tabs) = self.spaces.get_mut(&self.active) {
             tabs.push(uri.to_string());
         }
     }
 
     pub fn active_tabs(&self) -> Vec<String> {
-        self.spaces.get(self.active()).cloned().unwrap_or_default()
+        self.spaces.get(&self.active).cloned().unwrap_or_default()
+    }
+
+    pub fn remove_tab(&mut self, uri: &str) {
+        if let Some(tabs) = self.spaces.get_mut(&self.active) {
+            tabs.retain(|t| t != uri);
+        }
+    }
+
+    pub fn set_pinned(&mut self, _uri: &str, _pinned: bool) {
+        // Not implemented for simple string-based tabs
     }
 }
 

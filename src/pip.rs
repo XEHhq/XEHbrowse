@@ -4,9 +4,7 @@ pub struct PipWindow {
 
 impl PipWindow {
     pub fn new(uri: &str) -> Self {
-        PipWindow {
-            uri: uri.to_string(),
-        }
+        PipWindow { uri: uri.to_string() }
     }
 
     pub fn uri(&self) -> &str {

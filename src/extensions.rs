@@ -1,3 +1,10 @@
+pub struct ExtensionInfo {
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub path: String,
+}
+
 pub struct Extensions {
     extensions: std::collections::HashMap<String, ExtensionInfo>,
 }
@@ -9,11 +16,11 @@ impl Extensions {
         }
     }
 
-    pub fn add(&mut self, id: &str, name: &str, version: &str, path: &str) {
+    pub fn add(&mut self, ext_id: &str, name: &str, version: &str, path: &str) {
         self.extensions.insert(
-            id.to_string(),
+            ext_id.to_string(),
             ExtensionInfo {
-                id: id.to_string(),
+                id: ext_id.to_string(),
                 name: name.to_string(),
                 version: version.to_string(),
                 path: path.to_string(),
@@ -21,8 +28,8 @@ impl Extensions {
         );
     }
 
-    pub fn remove(&mut self, id: &str) {
-        self.extensions.remove(id);
+    pub fn remove(&mut self, ext_id: &str) {
+        self.extensions.remove(ext_id);
     }
 
     pub fn all(&self) -> Vec<ExtensionInfo> {
@@ -48,12 +55,4 @@ impl Default for Extensions {
     fn default() -> Self {
         Self::new()
     }
-}
-
-#[derive(Clone)]
-pub struct ExtensionInfo {
-    pub id: String,
-    pub name: String,
-    pub version: String,
-    pub path: String,
 }

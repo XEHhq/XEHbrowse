@@ -4,9 +4,7 @@ pub struct DownloadsPanel {
 
 impl DownloadsPanel {
     pub fn new() -> Self {
-        DownloadsPanel {
-            downloads: Vec::new(),
-        }
+        DownloadsPanel { downloads: Vec::new() }
     }
 
     pub fn add_download(&mut self, uri: &str) {
