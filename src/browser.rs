@@ -21,7 +21,6 @@ pub struct BrowserWindow {
     web_view: WebView,
     back_button: Button,
     forward_button: Button,
-    address_entry: Entry,
 }
 
 impl BrowserWindow {
@@ -35,8 +34,6 @@ impl BrowserWindow {
             .build();
 
         let web_view = WebView::new();
-        web_view.set_hexpand(true);
-        web_view.set_vexpand(true);
         web_view.load_uri("https://example.com");
 
         let omnibox = Omnibox::new();
@@ -106,7 +103,6 @@ impl BrowserWindow {
             web_view,
             back_button,
             forward_button,
-            address_entry: entry,
         }
     }
 }
