@@ -7,7 +7,6 @@ mod keep_awake;
 mod omnibox;
 mod pip;
 pub mod reader;
-mod splitshield;
 pub mod splitview;
 pub mod spaces;
 pub mod storage;
