@@ -169,7 +169,7 @@ impl BrowserWindow {
             .default_width(1200)
             .default_height(800)
             .resizable(true)
-            .css_classes(vec!["browser-window"])
+            .css_classes(&["browser-window"] as &[&str])
             .build();
 
         let omnibox = Omnibox::new();
@@ -185,14 +185,14 @@ impl BrowserWindow {
         // ----- Left sidebar (tabs) -----
         let sidebar = Box::builder()
             .orientation(gtk4::Orientation::Vertical)
-            .css_classes(vec!["sidebar"])
+            .css_classes(&["sidebar"] as &[&str])
             .hexpand(false)
             .vexpand(true)
             .build();
 
         let sidebar_title = Label::builder()
             .label("XEHbrowse")
-            .css_classes(vec!["sidebar-title"])
+            .css_classes(&["sidebar-title"] as &[&str])
             .halign(gtk4::Align::Start)
             .valign(gtk4::Align::Start)
             .build();
@@ -203,7 +203,7 @@ impl BrowserWindow {
         sidebar.append(&sidebar_title);
 
         let divider = Separator::new(gtk4::Orientation::Horizontal);
-        divider.set_css_classes(vec!["sidebar-divider"]);
+        divider.set_css_classes(&["sidebar-divider"] as &[&str]);
         sidebar.append(&divider);
 
         let tab_scroll = ScrolledWindow::builder()
@@ -221,7 +221,7 @@ impl BrowserWindow {
 
         let new_tab_button = Button::builder()
             .label("+ New tab")
-            .css_classes(vec!["new-tab-button"])
+            .css_classes(&["new-tab-button"] as &[&str])
             .halign(gtk4::Align::Start)
             .build();
         new_tab_button.set_margin_top(8);
@@ -230,17 +230,19 @@ impl BrowserWindow {
         // ----- Right content area -----
         let content = Box::builder()
             .orientation(gtk4::Orientation::Vertical)
-            .css_classes(vec!["content"])
+            .css_classes(&["content"] as &[&str])
             .hexpand(true)
             .vexpand(true)
             .build();
 
         // Omnibox at top of content
-        let omnibox_frame = Frame::builder().css_classes(vec!["omnibox-frame"]).build();
+        let omnibox_frame = Frame::builder()
+            .css_classes(&["omnibox-frame"] as &[&str])
+            .build();
         let omnibox_entry = Entry::builder()
             .hexpand(true)
             .placeholder_text("Type an address or search term")
-            .css_classes(vec!["omnibox"])
+            .css_classes(&["omnibox"] as &[&str])
             .build();
         omnibox_frame.set_child(Some(&omnibox_entry));
         omnibox_frame.set_margin_top(16);
@@ -253,13 +255,13 @@ impl BrowserWindow {
         let content_stack = Stack::builder()
             .hexpand(true)
             .vexpand(true)
-            .css_classes(vec!["stack"])
+            .css_classes(&["stack"] as &[&str])
             .build();
 
         // Placeholder for the welcome state
         let placeholder = Label::builder()
             .label("Welcome to XEHbrowse\n\nType an address or search term above to begin.")
-            .css_classes(vec!["placeholder"])
+            .css_classes(&["placeholder"] as &[&str])
             .halign(gtk4::Align::Center)
             .valign(gtk4::Align::Center)
             .justify(gtk4::Justification::Center)
