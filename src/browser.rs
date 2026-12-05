@@ -6,12 +6,10 @@ use gtk4::Box;
 use gtk4::Button;
 use gtk4::Entry;
 use gtk4::Separator;
-use gtk4::Stack;
 use gtk4::Window;
 use gtk4::WindowExt;
 use gtk4::prelude::*;
 use webkit2gtk::WebView;
-use webkit2gtk::WebViewExt;
 use webkit2gtk::WebViewExt;
 
 pub struct BrowserWindow {
@@ -22,7 +20,6 @@ pub struct BrowserWindow {
     web_view: WebView,
     back_button: Button,
     forward_button: Button,
-    address_entry: Entry,
 }
 
 impl BrowserWindow {
@@ -87,11 +84,7 @@ impl BrowserWindow {
         sep.set_margin_end(6);
         bar.append(&sep);
 
-        let entry = Entry::builder()
-            .hexpand(true)
-            .placeholder_text("Type an address or search term")
-            .build();
-        bar.append(&entry);
+        bar.append(&omnibox.entry());
 
         root.append(&bar);
         root.append(&web_view);
@@ -107,7 +100,6 @@ impl BrowserWindow {
             web_view,
             back_button,
             forward_button,
-            address_entry: entry,
         }
     }
 }
