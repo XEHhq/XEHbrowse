@@ -14,8 +14,6 @@ pub struct Tab {
 impl Tab {
     pub fn new(uri: &str, pinned: bool) -> Self {
         let web_view = WebView::new();
-        web_view.set_hexpand(true);
-        web_view.set_vexpand(true);
         web_view.load_uri(uri);
 
         Tab {
