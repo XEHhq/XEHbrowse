@@ -11,6 +11,7 @@ use gtk4::Window;
 use gtk4::WindowExt;
 use gtk4::prelude::*;
 use webkit2gtk::WebView;
+use webkit2gtk::WebViewExt;
 
 pub struct BrowserWindow {
     window: ApplicationWindow,
@@ -20,6 +21,7 @@ pub struct BrowserWindow {
     web_view: WebView,
     back_button: Button,
     forward_button: Button,
+    address_entry: Entry,
 }
 
 impl BrowserWindow {
@@ -84,7 +86,11 @@ impl BrowserWindow {
         sep.set_margin_end(6);
         bar.append(&sep);
 
-        bar.append(&omnibox.entry());
+        let entry = Entry::builder()
+            .hexpand(true)
+            .placeholder_text("Type an address or search term")
+            .build();
+        bar.append(&entry);
 
         root.append(&bar);
         root.append(&web_view);

@@ -1,3 +1,4 @@
+#[derive(Clone)]
 pub struct ExtensionInfo {
     pub id: String,
     pub name: String,
