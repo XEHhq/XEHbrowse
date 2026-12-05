@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-mod app;
+pub mod app;
 mod browser;
 mod downloads_panel;
 mod extensions;
