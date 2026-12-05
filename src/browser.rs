@@ -6,8 +6,6 @@ use gtk4::Box;
 use gtk4::Button;
 use gtk4::Entry;
 use gtk4::Separator;
-use gtk4::Stack;
-use gtk4::Window;
 use gtk4::WindowExt;
 use gtk4::prelude::*;
 use webkit2gtk::WebView;
@@ -38,7 +36,7 @@ impl BrowserWindow {
 
         let omnibox = Omnibox::new();
         let tabs = TabManager::default();
-        let theme = Theme::new(&window);
+        let theme = Theme::new();
 
         let root = Box::builder()
             .orientation(gtk4::Orientation::Vertical)
