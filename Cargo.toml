@@ -9,7 +9,7 @@ repository = "https://github.com/XEHhq/XEHbrowse"
 
 [dependencies]
 gtk4 = { version = "0.7", features = ["v4_10"] }
-webkit2gtk = "0.19"
+webkit2gtk = "0.18"
 gdk4 = "0.7"
 pango = "0.7"
 gio = "0.18"
