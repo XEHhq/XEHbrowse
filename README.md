@@ -49,6 +49,21 @@ Done:
 - Auto-updater: daily check against GitHub releases
 - Session restore: open tabs + pinned state restored on launch
 
+### UI design (Search-inspired)
+
+XEHbrowse's shell takes direct visual and interaction inspiration from
+[Search](https://github.com/driceroland/Search.git) (Office Commun):
+
+- **Tabs down the left** — a sidebar row of tabs stays out of the way of
+  the page content; each tab shows an icon, a title, and a close button.
+- **One omnibox field** — a single address/search bar at the top of the
+  content area; no toolbar, no start page, no suggestion sidebar.
+- **Minimal, elegant styling** — light theme with rounded corners, subtle
+  borders, and hover states; light/dark/system theme resolution via the
+  `Theme` module.
+- **Nothing in the way** — the page takes the rest of the window; the
+  shell only exists to navigate between tabs and enter addresses.
+
 In progress / not yet done (scaffolding added):
 - Chrome extensions via WebKit's extension engine (Extensions service +
   shimmed API list; full unpacked loading / Chrome Web Store install follow-up)
