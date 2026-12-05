@@ -1,5 +1,6 @@
 use crate::browser::BrowserWindow;
 use crate::version;
+use gtk4::prelude::*;
 use gtk4::Application;
 
 pub fn run() {

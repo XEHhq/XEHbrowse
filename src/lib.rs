@@ -10,6 +10,7 @@ pub mod reader;
 pub mod spaces;
 pub mod splitview;
 pub mod storage;
+mod tabs;
 pub mod theme;
 pub mod updater;
 pub mod vault;

@@ -7,7 +7,6 @@ use gtk4::Box;
 use gtk4::Button;
 use gtk4::Entry;
 use gtk4::Separator;
-use gtk4::WindowExt;
 use webkit2gtk::WebView;
 use webkit2gtk::WebViewExt;
 
@@ -54,21 +53,18 @@ impl BrowserWindow {
 
         let back_button = Button::builder()
             .label("<")
-            .css_class("flat-button")
             .sensitive(false)
             .tooltip_text("Back")
             .build();
 
         let forward_button = Button::builder()
             .label(">")
-            .css_class("flat-button")
             .sensitive(false)
             .tooltip_text("Forward")
             .build();
 
         let reload_button = Button::builder()
             .label("Reload")
-            .css_class("flat-button")
             .tooltip_text("Reload")
             .build();
 

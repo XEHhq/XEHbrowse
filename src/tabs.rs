@@ -1,4 +1,5 @@
 use crate::favicon::FaviconStore;
+use gtk4::prelude::*;
 use webkit2gtk::WebView;
 use webkit2gtk::WebViewExt;
 
