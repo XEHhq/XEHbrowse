@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 mod app;
 mod browser;
 mod downloads_panel;
