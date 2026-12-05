@@ -7,15 +7,12 @@ use gtk4::Box;
 use gtk4::Button;
 use gtk4::Entry;
 use gtk4::Separator;
-use webkit2gtk::WebView;
-use webkit2gtk::WebViewExt;
 
 pub struct BrowserWindow {
     window: ApplicationWindow,
     tabs: TabManager,
     omnibox: Omnibox,
     theme: Theme,
-    web_view: WebView,
     back_button: Button,
     forward_button: Button,
 }
@@ -29,9 +26,6 @@ impl BrowserWindow {
             .default_height(740)
             .resizable(true)
             .build();
-
-        let web_view = WebView::new();
-        web_view.load_uri("https://example.com");
 
         let omnibox = Omnibox::new();
         let tabs = TabManager::default();
@@ -84,7 +78,6 @@ impl BrowserWindow {
         bar.append(&entry);
 
         root.append(&bar);
-        root.append(&web_view);
 
         window.set_child(Some(&root));
         window.present();
@@ -94,7 +87,6 @@ impl BrowserWindow {
             tabs,
             omnibox,
             theme,
-            web_view,
             back_button,
             forward_button,
         }
