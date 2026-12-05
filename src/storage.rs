@@ -29,3 +29,9 @@ impl Storage {
         &self.bookmarks
     }
 }
+
+impl Default for Storage {
+    fn default() -> Self {
+        Self::new()
+    }
+}

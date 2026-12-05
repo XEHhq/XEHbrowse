@@ -16,3 +16,9 @@ impl Reader {
         self.enabled
     }
 }
+
+impl Default for Reader {
+    fn default() -> Self {
+        Self::new()
+    }
+}

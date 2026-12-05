@@ -47,3 +47,9 @@ impl Spaces {
         // Not implemented for simple string-based tabs
     }
 }
+
+impl Default for Spaces {
+    fn default() -> Self {
+        Self::new()
+    }
+}

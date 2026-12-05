@@ -25,6 +25,12 @@ impl Theme {
     }
 }
 
+impl Default for Theme {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct LIGHT {
     pub bg: &'static str,
     pub surface: &'static str,

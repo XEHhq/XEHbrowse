@@ -1,4 +1,4 @@
-use xeHbrowse::app;
+use xe_hbrowse::app;
 
 fn main() {
     app::run();
