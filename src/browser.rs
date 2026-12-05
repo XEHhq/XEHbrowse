@@ -11,7 +11,6 @@ use gtk4::Window;
 use gtk4::WindowExt;
 use gtk4::prelude::*;
 use webkit2gtk::WebView;
-use webkit2gtk::WebViewExt;
 
 pub struct BrowserWindow {
     window: ApplicationWindow,
@@ -106,6 +105,7 @@ impl BrowserWindow {
             web_view,
             back_button,
             forward_button,
+            address_entry: entry,
         }
     }
 }
