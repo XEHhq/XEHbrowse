@@ -116,6 +116,11 @@ if command -v gh >/dev/null 2>&1; then
         --pattern "xehbrowse-linux-*.tar.gz" \
         --dir "$DATA_DIR" \
         --clobber 2>/dev/null; then
+        # gh keeps the original asset filename; normalize to expected name
+        TARBALL=$(find "$DATA_DIR" -maxdepth 1 -type f -name 'xehbrowse-linux-*.tar.gz' | head -1)
+        if [ -n "$TARBALL" ] && [ "$TARBALL" != "$DATA_DIR/xehbrowse-linux.tar.gz" ]; then
+            mv "$TARBALL" "$DATA_DIR/xehbrowse-linux.tar.gz"
+        fi
         DOWNLOADED=1
     else
         echo "==> gh download failed; trying curl..." >&2
@@ -136,8 +141,8 @@ fi
 # --- extract the tarball ---
 echo "==> extracting xehbrowse to $DATA_DIR"
 tar -xzf "$DATA_DIR/xehbrowse-linux.tar.gz" -C "$DATA_DIR"
-# Tarball contains: xeHbrowse-pkg-x86_64-unknown-linux-gnu/xehb (binary)
-EXTRACTED_DIR=$(find "$DATA_DIR" -maxdepth 1 -type d -name 'xeHbrowse-pkg-*' | head -1)
+# Tarball contains: xeHbrowse-pkg/xehb  (or xeHbrowse-pkg-<target>/xehb)
+EXTRACTED_DIR=$(find "$DATA_DIR" -maxdepth 1 -type d \( -name 'xeHbrowse-pkg-*' -o -name 'xeHbrowse-pkg' \) | head -1)
 LAUNCHER="$EXTRACTED_DIR/xehb"
 
 # --- install command binary ---
