@@ -59,7 +59,7 @@ jobs:
     if: github.event_name == 'push'
     strategy:
       matrix:
-        target: [x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu]
+        target: [x86_64-unknown-linux-gnu]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -70,15 +70,10 @@ jobs:
           toolchain: stable
           target: ${{ matrix.target }}
 
-      - name: Install system dependencies (GTK4 + WebKitGTK)
+      - name: Install system dependencies (GTK4)
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
-
-      - name: Install cross-compilation deps (aarch64)
-        if: matrix.target == 'aarch64-unknown-linux-gnu'
-        run: |
-          sudo apt-get install -y gcc-aarch64-linux-gnu libgtk-4-dev:arm64
+          sudo apt-get install -y libgtk-4-dev gir1.2-gtk-4.0 pkg-config
 
       - name: Build release binary
         run: |
