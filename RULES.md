@@ -23,11 +23,11 @@ and tested in the same clean environment for every contributor.
 
 ## Releases
 
-- CI creates channel releases on every push to `dev`, `pre-prod`, and `prod`.
-- `dev` → `alpha` tag, `pre-prod` → `beta` tag, `prod` → `stable` tag.
-- The installer fetches release tarballs from GitHub releases, not from CI
-  artifacts. Releases must exist on `dev` and `pre-prod` so the installer can
-  download alpha and beta builds.
+- CI creates a release on every push to `dev`, `pre-prod`, and `prod`.
+- `dev` → `alpha-<version>-<date>-<sha>` tag, `pre-prod` → `beta-<version>-<date>-<sha>` tag, `prod` → `stable-<version>-<date>-<sha>` tag.
+- Every release gets a unique tag; old releases are never deleted.
+- The installer fetches release tarballs via HTTP/curl from GitHub releases, not via the `gh` CLI.
+- Releases must exist on `dev` and `pre-prod` so the installer can download alpha and beta builds.
 
 ## Search engine
 

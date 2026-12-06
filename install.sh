@@ -93,9 +93,9 @@ if [ -z "$channel" ]; then
 fi
 
 case "$channel" in
-    stable) TAG="stable"; SOURCE_BRANCH="prod"; CMD="xehb" ;;
-    beta)   TAG="beta";   SOURCE_BRANCH="pre-prod"; CMD="xehb-beta" ;;
-    alpha)  TAG="alpha";  SOURCE_BRANCH="dev"; CMD="xehb-alpha" ;;
+    stable) SOURCE_BRANCH="prod"; CMD="xehb" ;;
+    beta)   SOURCE_BRANCH="pre-prod"; CMD="xehb-beta" ;;
+    alpha)  SOURCE_BRANCH="dev"; CMD="xehb-alpha" ;;
     *) echo "unknown channel: $channel" >&2; exit 2 ;;
 esac
 
@@ -104,39 +104,45 @@ echo "==> channel: $channel (built from $SOURCE_BRANCH) -> command: $CMD"
 mkdir -p "$DATA_DIR" "$BIN_DIR"
 
 # --- download the release tarball for the chosen channel ---
-# Prefer the GitHub CLI (gh) to download the release asset. Fall back to curl
-# when gh is unavailable (releases are public, so a token is optional).
-ASSET_URL="https://github.com/$REPO/releases/download/$TAG/xehbrowse-linux-x86_64-unknown-linux-gnu.tar.gz"
+# Releases persist forever; every build gets a unique tag like
+# alpha-0.1.0-20261206-153000-abc1234. We query the GitHub releases API
+# over plain HTTP (no gh CLI required) to find the latest release for the
+# chosen channel, then download its tarball directly.
+ASSET_BASE="https://github.com/$REPO/releases/download"
+API_URL="https://api.github.com/repos/$REPO/releases"
 DOWNLOADED=0
 
-if command -v gh >/dev/null 2>&1; then
-    echo "==> downloading xehbrowse ($channel) via gh"
-    if gh release download "$TAG" \
-        --repo "$REPO" \
-        --pattern "xehbrowse-linux-*.tar.gz" \
-        --dir "$DATA_DIR" \
-        --clobber 2>/dev/null; then
-        # gh keeps the original asset filename; normalize to expected name
-        TARBALL=$(find "$DATA_DIR" -maxdepth 1 -type f -name 'xehbrowse-linux-*.tar.gz' | head -1)
-        if [ -n "$TARBALL" ] && [ "$TARBALL" != "$DATA_DIR/xehbrowse-linux.tar.gz" ]; then
-            mv "$TARBALL" "$DATA_DIR/xehbrowse-linux.tar.gz"
-        fi
-        DOWNLOADED=1
-    else
-        echo "==> gh download failed; trying curl..." >&2
-    fi
+# Determine the tag prefix for this channel: alpha-, beta-, or stable-.
+case "$channel" in
+    stable) PREFIX="stable-" ;;
+    beta)   PREFIX="beta-" ;;
+    alpha)  PREFIX="alpha-" ;;
+esac
+
+echo "==> finding latest $channel release from GitHub releases API"
+LATEST_TAG=$(curl -fsSL "$API_URL?per_page=100" 2>/dev/null \
+    | grep '"tag_name":' \
+    | sed 's/.*"tag_name": *"\([^"]*\)".*/\1/' \
+    | grep "^${PREFIX}" \
+    | sort -V \
+    | tail -1)
+
+if [ -z "$LATEST_TAG" ]; then
+    echo "==> error: no $channel release found on GitHub" >&2
+    exit 1
 fi
 
-if [ "$DOWNLOADED" -eq 0 ]; then
-    # Releases are public; no token is required. GITHUB_TOKEN is optional.
-    TOKEN="${GITHUB_TOKEN:-${XEHBROWSE_GITHUB_TOKEN:-}}"
-    echo "==> downloading xehbrowse ($channel) from $ASSET_URL"
-    if [ -n "$TOKEN" ]; then
-        curl -fsSL -H "Authorization: token $TOKEN" -L -o "$DATA_DIR/xehbrowse-linux.tar.gz" "$ASSET_URL"
-    else
-        curl -fsSL -L -o "$DATA_DIR/xehbrowse-linux.tar.gz" "$ASSET_URL"
-    fi
+echo "==> latest $channel release: $LATEST_TAG"
+ASSET_URL="${ASSET_BASE}/${LATEST_TAG}/xehbrowse-linux-x86_64-unknown-linux-gnu.tar.gz"
+
+echo "==> downloading xehbrowse ($channel) from $ASSET_URL"
+TOKEN="${GITHUB_TOKEN:-${XEHBROWSE_GITHUB_TOKEN:-}}"
+if [ -n "$TOKEN" ]; then
+    curl -fsSL -H "Authorization: token $TOKEN" -L -o "$DATA_DIR/xehbrowse-linux.tar.gz" "$ASSET_URL"
+else
+    curl -fsSL -L -o "$DATA_DIR/xehbrowse-linux.tar.gz" "$ASSET_URL"
 fi
+DOWNLOADED=1
 
 # --- extract the tarball ---
 echo "==> extracting xehbrowse to $DATA_DIR"
