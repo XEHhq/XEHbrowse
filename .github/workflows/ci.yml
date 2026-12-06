@@ -25,7 +25,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev libjavascriptcoregtk-4.0-dev libsoup-2.4-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
+          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
 
       - name: Format check
         run: cargo fmt --check
@@ -48,7 +48,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev libjavascriptcoregtk-4.0-dev libsoup-2.4-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
+          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
 
       - name: Run unit tests
         run: cargo test --features webkit
@@ -73,7 +73,7 @@ jobs:
       - name: Install system dependencies (GTK4 + WebKitGTK)
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev libjavascriptcoregtk-4.0-dev libsoup-2.4-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
+          sudo apt-get install -y libgtk-4-dev libwebkit2gtk-4.1-dev gir1.2-gtk-4.0 gir1.2-webkit2-4.1 pkg-config
 
       - name: Build release binary
         run: |
