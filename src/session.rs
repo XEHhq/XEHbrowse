@@ -206,9 +206,3 @@ impl Default for Session {
         Self::new()
     }
 }
-
-impl Default for SplitAxis {
-    fn default() -> Self {
-        SplitAxis::Horizontal
-    }
-}
