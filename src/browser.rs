@@ -291,9 +291,9 @@ impl BrowserWindow {
         window.present();
 
         // Wire up omnibox Enter key to navigate
-        let omnibox_clone = omnibox.clone();
         #[cfg(feature = "webkit")]
         {
+            let omnibox_clone = omnibox.clone();
             let web_view_clone = web_view.clone();
             omnibox_entry.connect_activate(move |entry| {
                 let text = entry.text().to_string();
