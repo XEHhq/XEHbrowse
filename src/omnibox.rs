@@ -3,6 +3,7 @@
 // saying out loud, because the alternative is a browser that silently does
 // something else with your keystrokes.
 
+#[derive(Clone)]
 pub struct Omnibox {
     uri: String,
 }

@@ -157,6 +157,9 @@ pub struct BrowserWindow {
     content_stack: Stack,
     tab_sidebar: Box,
     tab_list: Box,
+
+    #[cfg(feature = "webkit")]
+    web_view: Option<WebView>,
 }
 
 impl BrowserWindow {
@@ -258,6 +261,16 @@ impl BrowserWindow {
             .css_classes(&["stack"] as &[&str])
             .build();
 
+        // WebView for page rendering
+        #[cfg(feature = "webkit")]
+        let web_view = {
+            let wv = WebView::new();
+            wv.set_hexpand(true);
+            wv.set_vexpand(true);
+            content_stack.add_titled(&wv, "web_view", "Web View");
+            Some(wv)
+        };
+
         // Placeholder for the welcome state
         let placeholder = Label::builder()
             .label("Welcome to XEHbrowse\n\nType an address or search term above to begin.")
@@ -277,6 +290,22 @@ impl BrowserWindow {
         window.set_child(Some(&root));
         window.present();
 
+        // Wire up omnibox Enter key to navigate
+        let omnibox_clone = omnibox.clone();
+        #[cfg(feature = "webkit")]
+        {
+            let web_view_clone = web_view.clone();
+            omnibox_entry.connect_activate(move |entry| {
+                let text = entry.text().to_string();
+                let normalized = omnibox_clone.normalize(&text);
+                if let Some(url) = normalized {
+                    if let Some(wv) = &web_view_clone {
+                        wv.load_uri(&url);
+                    }
+                }
+            });
+        }
+
         BrowserWindow {
             window,
             tabs,
@@ -285,6 +314,9 @@ impl BrowserWindow {
             content_stack,
             tab_sidebar: sidebar,
             tab_list,
+
+            #[cfg(feature = "webkit")]
+            web_view,
         }
     }
 
