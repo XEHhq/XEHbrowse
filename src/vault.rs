@@ -81,7 +81,7 @@ impl Vault {
         }
     }
 
-    fn save(&self) -> bool {
+    fn persist(&self) -> bool {
         let data = VaultData {
             logins: self.logins.clone(),
             never: self.never.clone(),
@@ -177,7 +177,7 @@ impl Vault {
 
     /// One item's secret, read when a password is shown or copied.
     pub fn login(&self, kept: &Kept) -> Option<Login> {
-        self.logins.get(&kept.host)?.get(&kept.user)?.clone()
+        Some(self.logins.get(&kept.host)?.get(&kept.user)?.clone())
     }
 
     /// Save a password. Returns true on success.
@@ -203,7 +203,7 @@ impl Vault {
             .entry(host.to_string())
             .or_default()
             .insert(user.to_string(), login);
-        self.save()
+        self.persist()
     }
 
     /// It was just used to sign in. Lists put it first from now on.
@@ -213,7 +213,7 @@ impl Vault {
                 existing.used = login.used;
                 existing.password = login.password.clone();
                 existing.clear = login.clear;
-                let _ = self.save();
+                let _ = self.persist();
             }
         }
     }
@@ -226,7 +226,7 @@ impl Vault {
             .and_then(|a| a.remove(user))
             .is_some();
         if removed {
-            let _ = self.save();
+            let _ = self.persist();
         }
         removed
     }
@@ -240,7 +240,7 @@ impl Vault {
     pub fn add_never(&mut self, host: &str) {
         if !self.never.contains(&host.to_string()) {
             self.never.push(host.to_string());
-            let _ = self.save();
+            let _ = self.persist();
         }
     }
 
