@@ -37,7 +37,7 @@ pub struct Entry {
 }
 
 /// The whole session for one space.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct Shape {
     pub tabs: Vec<Entry>,
     /// Index into `tabs` of the active tab.
@@ -65,8 +65,9 @@ pub struct Split {
     pub focused: Option<i32>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub enum SplitAxis {
+    #[default]
     Horizontal,
     Vertical,
 }
@@ -203,17 +204,6 @@ impl Session {
 impl Default for Session {
     fn default() -> Self {
         Self::new()
-    }
-}
-
-impl Default for Shape {
-    fn default() -> Self {
-        Shape {
-            tabs: Vec::new(),
-            active: 0,
-            groups: None,
-            splits: Vec::new(),
-        }
     }
 }
 

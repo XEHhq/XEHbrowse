@@ -171,7 +171,7 @@ impl Vault {
                 })
             })
             .collect();
-        result.sort_by(|a, b| a.id().cmp(&b.id()));
+        result.sort_by_key(|a| a.id());
         result
     }
 
@@ -270,7 +270,7 @@ impl Vault {
         // Simple host extraction: scheme://host/path...
         let after_scheme = value.split("://").nth(1).unwrap_or(&value);
         let host_part = after_scheme
-            .split(|c| c == '/' || c == '?' || c == '#' || c == ':')
+            .split(|c| ['/', '?', '#', ':'].contains(&c))
             .next()
             .unwrap_or("")
             .to_lowercase();
