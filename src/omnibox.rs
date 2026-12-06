@@ -48,9 +48,11 @@ const OURS: &[&str] = &["http", "https", "file", "about", "data", "internal"];
 
 impl Address {
     /// Convert typed text to a URL following Search's Address.url(from:) rules.
+    /// If the text is not a navigable address, return a Google search URL instead
+    /// so the address bar always does something useful when Enter is pressed.
     fn url_from(typed: &str) -> Option<String> {
         let text = typed.trim();
-        if text.is_empty() || text.contains(' ') {
+        if text.is_empty() {
             return None;
         }
 
@@ -68,7 +70,7 @@ impl Address {
         }
 
         // Everything else has to look like a host before getting a scheme put
-        // in front of it. "hello world" is not a website.
+        // in front of it.
         let head_end = text
             .find(|c| ['/', '?', '#'].contains(&c))
             .unwrap_or(text.len());
@@ -85,21 +87,23 @@ impl Address {
         }
 
         let host_part = head.split(':').next().unwrap_or(head).to_lowercase();
-        if !Self::looks_like_host(&host_part) {
-            return None;
+        if Self::looks_like_host(&host_part) {
+            // Local servers almost never have a certificate, so https there is a
+            // connection failure rather than a page.
+            let local = host_part == "localhost"
+                || host_part.ends_with(".localhost")
+                || Self::lan_name(&host_part)
+                || host_part == "127.0.0.1"
+                || host_part == "0.0.0.0"
+                || Self::private_range(&host_part);
+
+            let scheme = if local { "http://" } else { "https://" };
+            return Some(format!("{}{}", scheme, text));
         }
 
-        // Local servers almost never have a certificate, so https there is a
-        // connection failure rather than a page.
-        let local = host_part == "localhost"
-            || host_part.ends_with(".localhost")
-            || Self::lan_name(&host_part)
-            || host_part == "127.0.0.1"
-            || host_part == "0.0.0.0"
-            || Self::private_range(&host_part);
-
-        let scheme = if local { "http://" } else { "https://" };
-        Some(format!("{}{}", scheme, text))
+        // Not a host — treat it as a search query and send it to Google.
+        let query = text.replace(' ', "+");
+        Some(format!("https://www.google.com/search?q={}", query))
     }
 
     /// A name that only means something on a home or office network: Bonjour

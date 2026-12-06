@@ -16,10 +16,23 @@ and tested in the same clean environment for every contributor.
 ## Branch flow
 
 - All feature work goes on the `dev` branch.
-- When CI (build and test) passes on `dev`, the change may be pushed to
-  `pre-prod`.
-- Pushing to `prod` requires explicit human confirmation and is not part of the
-  automated flow.
+- Push to `dev` first.
+- When CI passes on `dev`, promote to `pre-prod` only after human verification.
+- Push to `prod` only when explicitly authorized by the user. Never push to
+  `prod` unilaterally.
+
+## Releases
+
+- CI creates channel releases on every push to `dev`, `pre-prod`, and `prod`.
+- `dev` → `alpha` tag, `pre-prod` → `beta` tag, `prod` → `stable` tag.
+- The installer fetches release tarballs from GitHub releases, not from CI
+  artifacts. Releases must exist on `dev` and `pre-prod` so the installer can
+  download alpha and beta builds.
+
+## Search engine
+
+- The omnibox uses Google (`https://www.google.com/search?q=...`) as the
+  default search engine for text that is not a navigable URL.
 
 ## Repository visibility
 
