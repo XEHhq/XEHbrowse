@@ -125,7 +125,6 @@ impl Vault {
     /// password was kept for example.com. So the site is matched as a site:
     /// the host first, then anything sharing its registrable domain.
     pub fn kept_matching(&self, host: &str) -> Vec<Kept> {
-        let domain = Self::registrable(host);
         let mut exact = self.kept_for(host);
         let mut wider: Vec<Kept> = self
             .logins

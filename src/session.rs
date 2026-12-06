@@ -3,7 +3,6 @@
 // Stored as JSON under XDG data dir.
 
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::path::PathBuf;
 use uuid::Uuid;
 
@@ -101,10 +100,7 @@ impl Session {
     /// Read the session from disk. Returns an empty shape if nothing saved.
     pub fn read(&self) -> Shape {
         match std::fs::read_to_string(&self.path) {
-            Ok(text) => match serde_json::from_str::<Shape>(&text) {
-                Ok(shape) => shape,
-                Err(_) => Shape::default(),
-            },
+            Ok(text) => serde_json::from_str::<Shape>(&text).unwrap_or_default(),
             Err(_) => Shape::default(),
         }
     }
@@ -163,15 +159,11 @@ impl Session {
             .filter_map(|pair| {
                 let mut moved: Vec<i32> = Vec::new();
                 for &idx in &pair.tabs {
-                    if let Some(new_idx) = shape
+                    let new_idx = shape
                         .tabs
                         .iter()
-                        .position(|t| t.url == shape.tabs[idx as usize].url)
-                    {
-                        moved.push(new_idx as i32);
-                    } else {
-                        return None;
-                    }
+                        .position(|t| t.url == shape.tabs[idx as usize].url)?;
+                    moved.push(new_idx as i32);
                 }
                 if moved.len() != pair.tabs.len() {
                     return None;

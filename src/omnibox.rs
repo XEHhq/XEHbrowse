@@ -69,7 +69,7 @@ impl Address {
         // Everything else has to look like a host before getting a scheme put
         // in front of it. "hello world" is not a website.
         let head_end = text
-            .find(|c| c == '/' || c == '?' || c == '#')
+            .find(|c| ['/', '?', '#'].contains(&c))
             .unwrap_or(text.len());
         let head = &text[..head_end];
 
