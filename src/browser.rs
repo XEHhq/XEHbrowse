@@ -38,7 +38,6 @@ window.browser-window {
 }
 
 .tab-button {
-    text-align: left;
     padding: 10px 16px;
     margin: 4px 12px;
     border-radius: 8px;
@@ -132,7 +131,6 @@ window.browser-window {
 }
 
 .new-window-button {
-    text-align: left;
     padding: 8px 16px;
     margin: 8px 12px;
     border-radius: 8px;
