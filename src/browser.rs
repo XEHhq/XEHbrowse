@@ -271,6 +271,9 @@ impl BrowserWindow {
             Some(wv)
         };
 
+        #[cfg(feature = "webkit")]
+        let web_view_clone = web_view.clone();
+
         // Placeholder for the welcome state
         let placeholder = Label::builder()
             .label("Welcome to XEHbrowse\n\nType an address or search term above to begin.")
@@ -291,20 +294,20 @@ impl BrowserWindow {
         window.present();
 
         // Wire up omnibox Enter key to navigate
-        #[cfg(feature = "webkit")]
-        {
-            let omnibox_clone = omnibox.clone();
-            let web_view_clone = web_view.clone();
-            omnibox_entry.connect_activate(move |entry| {
-                let text = entry.text().to_string();
-                let normalized = omnibox_clone.normalize(&text);
-                if let Some(url) = normalized {
+        let omnibox_clone = omnibox.clone();
+        omnibox_entry.connect_activate(move |entry| {
+            let text = entry.text().to_string();
+            let normalized = omnibox_clone.normalize(&text);
+            if let Some(url) = normalized {
+                eprintln!("Navigate to: {}", url);
+                #[cfg(feature = "webkit")]
+                {
                     if let Some(wv) = &web_view_clone {
                         wv.load_uri(&url);
                     }
                 }
-            });
-        }
+            }
+        });
 
         BrowserWindow {
             window,
